@@ -3,7 +3,7 @@
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="720pt" height="504pt" viewBox="0 0 720 504" xmlns="http://www.w3.org/2000/svg" version="1.1" role="img" aria-labelledby="chart-title chart-desc">
  <title id="chart-title">SpaceX Payload Mass Launched by Year and Destination</title>
- <desc id="chart-desc">Stacked bar chart of the payload mass SpaceX launched each year from 2010 to 2026, split by destination orbit. The heaviest full year is 2025, with 2,190,555 kg. 2026 so far totals 1,576,380 kg. Data: Wikipedia contributors, CC BY-SA 4.0, launches through 29 November 2026. 67 successful launches with unknown or classified payload mass count as 0 kg.</desc>
+ <desc id="chart-desc">Stacked bar chart of the payload mass SpaceX launched each year from 2010 to 2026, split by destination orbit. The heaviest full year is 2025, with 2,190,555 kg. 2026 so far totals 1,576,380 kg. Data: Wikipedia contributors, CC BY-SA 4.0, launches through 30 November 2026. 68 successful launches with unknown or classified payload mass count as 0 kg.</desc>
  <style type="text/css">
  @media (prefers-color-scheme: dark) {
   #sg-fig-bg > path, #sg-axes-bg > path { fill: #0d1117 !important }
@@ -3224,7 +3224,7 @@ z
    </g>
   </g>
   <g id="text_51">
-   <!-- Data: Wikipedia contributors, CC BY-SA 4.0, launches through 29 November 2026. 67 successful launches with unknown or classified payload mass count as 0 kg. -->
+   <!-- Data: Wikipedia contributors, CC BY-SA 4.0, launches through 30 November 2026. 68 successful launches with unknown or classified payload mass count as 0 kg. -->
    <g style="fill: #595959" transform="translate(7.2 497.278359) scale(0.07 -0.07)">
     <defs>
      <path id="DejaVuSans-1d" d="M 750 794 
@@ -3451,8 +3451,8 @@ z
     <use xlink:href="#DejaVuSans-4a" transform="translate(2949 0)"/>
     <use xlink:href="#DejaVuSans-4b" transform="translate(3012.484375 0)"/>
     <use xlink:href="#DejaVuSans-3" transform="translate(3075.859375 0)"/>
-    <use xlink:href="#DejaVuSans-15" transform="translate(3107.640625 0)"/>
-    <use xlink:href="#DejaVuSans-1c" transform="translate(3171.265625 0)"/>
+    <use xlink:href="#DejaVuSans-16" transform="translate(3107.640625 0)"/>
+    <use xlink:href="#DejaVuSans-13" transform="translate(3171.265625 0)"/>
     <use xlink:href="#DejaVuSans-3" transform="translate(3234.890625 0)"/>
     <use xlink:href="#DejaVuSans-31" transform="translate(3266.671875 0)"/>
     <use xlink:href="#DejaVuSans-52" transform="translate(3341.484375 0)"/>
@@ -3470,7 +3470,7 @@ z
     <use xlink:href="#DejaVuSans-11" transform="translate(4073.203125 0)"/>
     <use xlink:href="#DejaVuSans-3" transform="translate(4104.984375 0)"/>
     <use xlink:href="#DejaVuSans-19" transform="translate(4136.765625 0)"/>
-    <use xlink:href="#DejaVuSans-1a" transform="translate(4200.390625 0)"/>
+    <use xlink:href="#DejaVuSans-1b" transform="translate(4200.390625 0)"/>
     <use xlink:href="#DejaVuSans-3" transform="translate(4264.015625 0)"/>
     <use xlink:href="#DejaVuSans-56" transform="translate(4295.796875 0)"/>
     <use xlink:href="#DejaVuSans-58" transform="translate(4347.890625 0)"/>
