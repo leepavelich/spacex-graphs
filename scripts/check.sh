@@ -7,6 +7,18 @@ run() {
     "$@"
 }
 
+# Prints a lock's pins (packages, versions, markers and hashes) without the
+# parts Dependabot writes differently from uv whatever the header says:
+# comments, the index URL, extras on package names, and the pin for pip,
+# which comes from the environment.
+lock_pins() {
+    awk '
+        /^[[:space:]]*(#|$)/ || /^--index-url/ { next }
+        /^[^[:space:]]/ { skip = /^pip==/; sub(/\[[^]]*\]/, "") }
+        !skip { print }
+    ' "$1"
+}
+
 check_locks() (
     lock_dir=$(mktemp -d)
     trap 'rm -rf -- "$lock_dir"' EXIT
@@ -18,8 +30,11 @@ check_locks() (
     "$lock_dir/scripts/update-locks.sh"
 
     status=0
-    diff -u requirements.txt "$lock_dir/requirements.txt" || status=1
-    diff -u requirements-dev.txt "$lock_dir/requirements-dev.txt" || status=1
+    for name in requirements requirements-dev; do
+        diff -u --label "$name.txt" --label "regenerated $name.txt" \
+            <(lock_pins "$name.txt") <(lock_pins "$lock_dir/$name.txt") ||
+            status=1
+    done
     exit "$status"
 )
 
