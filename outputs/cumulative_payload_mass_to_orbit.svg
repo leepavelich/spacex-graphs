@@ -3,7 +3,7 @@
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="720pt" height="504pt" viewBox="0 0 720 504" xmlns="http://www.w3.org/2000/svg" version="1.1" role="img" aria-labelledby="chart-title chart-desc">
  <title id="chart-title">SpaceX Cumulative Payload Mass Launched by Year</title>
- <desc id="chart-desc">Line chart of the cumulative payload mass SpaceX launched over each year from 2017 to 2026, one line per year on a shared calendar. Year-end totals: 2025 2,190,555 kg, 2024 1,656,798 kg, 2023 1,168,570 kg. 2026 reached 1,579,170 kg by 6 December. Data: Wikipedia contributors, CC BY-SA 4.0, launches through 5 December 2026. 69 successful launches with unknown or classified payload mass count as 0 kg.</desc>
+ <desc id="chart-desc">Line chart of the cumulative payload mass SpaceX launched over each year from 2017 to 2026, one line per year on a shared calendar. Year-end totals: 2025 2,190,555 kg, 2024 1,656,798 kg, 2023 1,168,570 kg. 2026 reached 1,583,896 kg by 8 December. Data: Wikipedia contributors, CC BY-SA 4.0, launches through 7 December 2026. 69 successful launches with unknown or classified payload mass count as 0 kg.</desc>
  <style type="text/css">
  @media (prefers-color-scheme: dark) {
   #sg-fig-bg > path, #sg-axes-bg > path { fill: #0d1117 !important }
@@ -2239,8 +2239,10 @@ L 618.986125 157.588921
 L 618.986125 156.68712 
 L 626.887951 156.68712 
 L 626.887951 156.183915 
-L 630.048681 156.183915 
-L 630.048681 156.183915 
+L 631.629046 156.183915 
+L 631.629046 155.331533 
+L 633.209411 155.331533 
+L 633.209411 155.331533 
 " clip-path="url(#p893a68f308)" style="fill: none; stroke: #e34948; stroke-width: 2.2; stroke-linecap: square"/>
    </g>
    <g id="patch_1">
@@ -2278,17 +2280,17 @@ z
 " style="stroke: #e34948"/>
     </defs>
     <g clip-path="url(#p893a68f308)">
-     <use xlink:href="#mf98ab1bdb6" x="630.048681" y="156.183915" style="fill: #e34948; stroke: #e34948"/>
+     <use xlink:href="#mf98ab1bdb6" x="633.209411" y="155.331533" style="fill: #e34948; stroke: #e34948"/>
     </g>
    </g>
    <g id="patch_5">
-    <path d="M 685.046105 156.183915 
-Q 682.043052 156.183915 679.04 156.183915 
+    <path d="M 685.046105 155.331533 
+Q 682.043052 155.331533 679.04 155.331533 
 " style="fill: none; stroke: #e34948; stroke-width: 1.2; stroke-linecap: round"/>
    </g>
    <g id="text_13">
     <!-- 2026 -->
-    <g transform="translate(689.04 158.26204) scale(0.08 -0.08)">
+    <g transform="translate(689.04 157.409658) scale(0.08 -0.08)">
      <defs>
       <path id="DejaVuSans-19" d="M 2113 2584 
 Q 1688 2584 1439 2293 
@@ -2838,7 +2840,7 @@ z
    </g>
   </g>
   <g id="text_30">
-   <!-- Data: Wikipedia contributors, CC BY-SA 4.0, launches through 5 December 2026. 69 successful launches with unknown or classified payload mass count as 0 kg. -->
+   <!-- Data: Wikipedia contributors, CC BY-SA 4.0, launches through 7 December 2026. 69 successful launches with unknown or classified payload mass count as 0 kg. -->
    <g style="fill: #595959" transform="translate(7.2 497.278359) scale(0.07 -0.07)">
     <defs>
      <path id="DejaVuSans-27" d="M 1259 4147 
@@ -3079,7 +3081,7 @@ z
     <use xlink:href="#DejaVuSans-4a" transform="translate(2949 0)"/>
     <use xlink:href="#DejaVuSans-4b" transform="translate(3012.484375 0)"/>
     <use xlink:href="#DejaVuSans-3" transform="translate(3075.859375 0)"/>
-    <use xlink:href="#DejaVuSans-18" transform="translate(3107.640625 0)"/>
+    <use xlink:href="#DejaVuSans-1a" transform="translate(3107.640625 0)"/>
     <use xlink:href="#DejaVuSans-3" transform="translate(3171.265625 0)"/>
     <use xlink:href="#DejaVuSans-27" transform="translate(3203.046875 0)"/>
     <use xlink:href="#DejaVuSans-48" transform="translate(3280.046875 0)"/>
