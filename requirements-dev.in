@@ -2,10 +2,10 @@
 -r requirements.in
 # Keep shared packages at exactly the runtime lock's versions
 -c requirements.txt
-coverage==7.17.5
+coverage==7.18.0
 mypy==2.4.1
-pandas-stubs==3.1.0.261029
+pandas-stubs==3.1.2.261202
 pip-audit==2.10.1
 ruff==0.17.6
-uv==0.13.10
+uv==0.13.12
 types-requests==2.33.0.20261030
