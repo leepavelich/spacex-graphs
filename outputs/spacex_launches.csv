@@ -739,3 +739,4 @@ Date,Time (UTC),Year,Vehicle,Payload,Payload Mass (kg),Orbit,Orbit Category,Outc
 2026-12-04,12:55:00,2026,Falcon 9,CHORUS-C & X ICEYE 1 & 2 Rose,2790,LEO,LEO (Other),Success,2790
 2026-12-05,21:00:00,2026,Falcon 9,NROL-132 (22 Starshield satellites),,LEO,LEO (Other),Success,0
 2026-12-07,15:50:00,2026,Falcon 9,OneWeb #21 (32 Satellites),4726,PO,Other,Success,4726
+2026-12-11,14:00:00,2026,Falcon 9,NROL-53,,LEO (Retrograde),LEO (Other),Success,0
