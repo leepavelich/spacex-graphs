@@ -390,6 +390,29 @@ class TestDirectLabels(unittest.TestCase):
             with self.subTest(line=line.get_label()):
                 self.assertFalse(_step_path(line).intersects_bbox(box))
 
+    def test_dot_label_is_clear_of_the_lines_bunched_together_in_january(self):
+        # A launch every four days, with a heavier total each year, so the lines
+        # fan out just above and below the dot
+        launches = [
+            LaunchRecord(year, "LEO", "Sat", 3_500 * (year - 2019), when, "F9")
+            for year in range(2020, 2027)
+            for when in (
+                datetime.datetime(year, 1, 3) + datetime.timedelta(days)
+                for days in range(0, 360, 4)
+            )
+        ]
+        for day in range(5, 32):
+            today = datetime.date(2026, 1, day)
+            records = [r for r in launches if r.launch_datetime.date() <= today]
+            fig = _plot(records, today)
+            fig.draw_without_rendering()
+            ax = fig.axes[0]
+            box = _text_box(self._labels(ax)[0])
+            with self.subTest(day=day):
+                self.assertFalse(
+                    any(_step_path(line).intersects_bbox(box) for line in ax.lines)
+                )
+
     def test_dot_label_keeps_its_first_place_when_nothing_is_clear(self):
         today = datetime.date(2026, 6, 15)
         fig = _plot(_projected_records(2020, today, _starship_era), today)
@@ -430,7 +453,7 @@ class TestCumulativeLayoutStress(unittest.TestCase):
             self.TODAY,
             caption="Data: Wikipedia contributors, CC BY-SA 4.0, launches through "
             "24 November 2030.\n1,123 successful launches with unknown or classified "
-            "payload mass count as 0 kg, including 128 of 1,139 in 2030 and 115 of "
+            "payload mass count as 0 kg,\nincluding 128 of 1,139 in 2030 and 115 of "
             "1,167 in 2029.",
         )
         self.fig.draw_without_rendering()
