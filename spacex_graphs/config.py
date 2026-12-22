@@ -74,8 +74,10 @@ DEFAULT_MAX_PAYLOAD_MASS_KG: Final = MAX_PAYLOAD_MASS_KG["Starship"]
 MAX_PUBLISHED_MASS_DROP_FRACTION: Final = 0.5
 MIN_PUBLISHED_MASS_DROP_KG: Final = 1_000
 
-# Tolerate a handful of unfamiliar outcomes, but catch a swapped column.
-MAX_UNRECOGNIZED_OUTCOME_FRACTION: Final = 0.05
+# A launch with an unfamiliar outcome counts as 0 kg. Tolerate one or two, with a
+# warning for each run, but catch a swapped or reworded column. This is a count,
+# not a fraction, so it stays as strict as the history grows.
+MAX_UNRECOGNIZED_OUTCOMES: Final = 2
 
 # Launches whose orbit text matches nothing below count as "Other". Tolerate a few
 # new orbits, with a warning for each run, but catch a swapped or reworded column.

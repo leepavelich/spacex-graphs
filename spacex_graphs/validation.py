@@ -14,7 +14,7 @@ from spacex_graphs.config import (
     MAX_PAYLOAD_MASS_KG,
     MAX_PUBLISHED_MASS_DROP_FRACTION,
     MAX_UNRECOGNIZED_ORBITS,
-    MAX_UNRECOGNIZED_OUTCOME_FRACTION,
+    MAX_UNRECOGNIZED_OUTCOMES,
     MIN_PUBLISHED_MASS_DROP_KG,
 )
 
@@ -148,19 +148,27 @@ def drop_unlaunched(records: Sequence[LaunchRecord]) -> tuple[list[LaunchRecord]
     return kept, len(records) - len(kept)
 
 
-def check_outcomes(records: Iterable[LaunchRecord]) -> None:
+def unrecognized_outcomes(records: Iterable[LaunchRecord]) -> list[str]:
+    """Describes each launch that counts as 0 kg for want of a known outcome."""
+    return [
+        f"{r.launch_datetime:%Y-%m-%d} {r.vehicle} ({r.outcome!r})"
+        for r in records
+        if outcome_kind(r.outcome) is OutcomeKind.UNRECOGNIZED
+    ]
+
+
+def check_outcomes(records: Sequence[LaunchRecord]) -> None:
     """Fails if no successes were parsed or too many outcomes are unfamiliar."""
-    counts = Counter(outcome_kind(record.outcome) for record in records)
-    if not counts[OutcomeKind.SUCCESS]:
+    if not any(outcome_kind(r.outcome) is OutcomeKind.SUCCESS for r in records):
         raise OutcomeIntegrityError(
             "no successful launches found (has the Wikipedia outcome column changed?)"
         )
-    unknown = counts[OutcomeKind.UNRECOGNIZED]
-    total = counts.total()
-    if unknown / total > MAX_UNRECOGNIZED_OUTCOME_FRACTION:
+    unrecognized = unrecognized_outcomes(records)
+    if len(unrecognized) > MAX_UNRECOGNIZED_OUTCOMES:
         raise OutcomeIntegrityError(
-            f"{unknown} of {total} launch outcomes are unrecognized "
-            "(has the Wikipedia outcome column changed?)"
+            f"{len(unrecognized)} launch outcomes are unrecognized: "
+            + _summarize(unrecognized)
+            + " (has the Wikipedia outcome column changed?)"
         )
 
 

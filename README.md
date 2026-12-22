@@ -71,7 +71,7 @@ The run exits with code 1 and does not publish when any of these checks fails.
 - No launch is found within the past 30 days.
 - A launch in the published CSV is missing, its known mass becomes unknown, or its reported mass drops by both more than 50% and at least 1,000 kg.
 - A reported payload mass is negative or exceeds its vehicle's plausibility limit.
-- No outcomes are classified as successful, or more than 5% of outcomes are unrecognized.
+- No outcomes are classified as successful, or more than two launches have an outcome the script doesn't recognize. Up to two count as 0 kg, with a warning that names them.
 - More than five launches have an orbit the script doesn't recognize. Up to five count as `Other`, with a warning that names them.
 - The published baseline CSV exists but is malformed.
 
