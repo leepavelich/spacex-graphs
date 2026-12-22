@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 
 from spacex_graphs import errors, validation
+from spacex_graphs.config import MAX_DAYS_SINCE_LAUNCH
 from spacex_graphs.errors import (
     ImplausibleMassError,
     OrbitIntegrityError,
@@ -562,27 +563,32 @@ class TestCheckPublishedLaunches(unittest.TestCase):
 
 
 class TestCheckRecentLaunch(unittest.TestCase):
+    def _falcon(self, days_ago):
+        date = TODAY - datetime.timedelta(days=days_ago)
+        return _launch(date.year, date.month, date.day)
+
     def test_no_records_raises_a_data_error(self):
         with self.assertRaisesRegex(NoRecentLaunchesError, "no Falcon launches found"):
             check_recent_launch(iter(()), TODAY)
 
     def test_launch_within_the_limit_passes(self):
-        check_recent_launch([_launch(2026, 9, 3)], TODAY)  # 30 days before TODAY
+        check_recent_launch([self._falcon(MAX_DAYS_SINCE_LAUNCH)], TODAY)
 
     def test_a_recent_starship_launch_does_not_hide_a_falcon_gap(self):
         starship = _launch(2026, 10, 2, vehicle="Block 3 Starship")
-        for falcon in ([], [_launch(2026, 9, 2)]):
+        for falcon in ([], [self._falcon(MAX_DAYS_SINCE_LAUNCH + 1)]):
             with (
                 self.subTest(falcon=falcon),
                 self.assertRaisesRegex(NoRecentLaunchesError, "Falcon"),
             ):
                 check_recent_launch([*falcon, starship], TODAY)
-        check_recent_launch([_launch(2026, 9, 3), starship], TODAY)
+        check_recent_launch([self._falcon(MAX_DAYS_SINCE_LAUNCH), starship], TODAY)
 
     def test_launch_older_than_the_limit_fails(self):
+        launch = self._falcon(MAX_DAYS_SINCE_LAUNCH + 1)
         with self.assertRaises(NoRecentLaunchesError) as ctx:
-            check_recent_launch([_launch(2026, 9, 2)], TODAY)  # 31 days
-        self.assertIn("2026-09-02", str(ctx.exception))
+            check_recent_launch([launch], TODAY)
+        self.assertIn(launch.launch_datetime.date().isoformat(), str(ctx.exception))
 
 
 class TestPolicyValues(unittest.TestCase):
@@ -592,7 +598,9 @@ class TestPolicyValues(unittest.TestCase):
         from spacex_graphs import config
 
         self.assertEqual(config.FIRST_CONTINUOUS_YEAR, 2012)
-        self.assertEqual(config.MAX_DAYS_SINCE_LAUNCH, 30)
+        # Raised for a while when SpaceX pauses launches
+        self.assertGreaterEqual(config.MAX_DAYS_SINCE_LAUNCH, 30)
+        self.assertLessEqual(config.MAX_DAYS_SINCE_LAUNCH, 120)
         self.assertEqual(config.STALE_CACHE_LIMIT, datetime.timedelta(days=3))
         self.assertEqual(config.REQUEST_TIMEOUT, 10)
         self.assertEqual(config.MAX_FETCH_WORKERS, 5)

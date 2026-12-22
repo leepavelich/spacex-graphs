@@ -38,7 +38,7 @@ class TestCleanOrbitCategory(unittest.TestCase):
         self.assertEqual(clean_orbit_category("GTO[338]"), "GTO/GEO")
 
     def test_unknown_orbit_falls_back_to_other(self):
-        self.assertEqual(clean_orbit_category("Cislunar"), "Other")
+        self.assertEqual(clean_orbit_category("Nowhere"), "Other")
 
     def test_starship_test_flight_dash(self):
         self.assertEqual(clean_orbit_category("—"), "Transatmospheric")
@@ -135,7 +135,7 @@ class TestOrbitCategories(unittest.TestCase):
     def test_fallbacks_are_known_categories(self):
         from spacex_graphs.config import ORBIT_CATEGORIES
 
-        for orbit in ("Elliptical LEO", "Elliptical LEO (Starlink)", "Cislunar", ""):
+        for orbit in ("Elliptical LEO", "Elliptical LEO (Starlink)", "Nowhere", ""):
             with self.subTest(orbit=orbit):
                 self.assertIn(clean_orbit_category(orbit), ORBIT_CATEGORIES)
 
@@ -187,12 +187,20 @@ EXPECTED_ORBIT_MAPPING = {
 
 
 class TestOrbitMappingTable(unittest.TestCase):
-    """Pins every mapping entry, so recategorizing an orbit is a visible change."""
+    """Pins these entries, so recategorizing an orbit is a deliberate change.
 
-    def test_mapping_matches_table(self):
+    Mapping a new orbit needs no change here.
+    """
+
+    def test_pinned_entries_are_unchanged(self):
         from spacex_graphs.config import ORBIT_MAPPING
 
-        self.assertEqual(ORBIT_MAPPING, EXPECTED_ORBIT_MAPPING)
+        self.assertLessEqual(set(EXPECTED_ORBIT_MAPPING), set(ORBIT_MAPPING))
+        # Looked up as launches are, in case a new key differs only in case
+        self.assertEqual(
+            {orbit: clean_orbit_category(orbit) for orbit in EXPECTED_ORBIT_MAPPING},
+            EXPECTED_ORBIT_MAPPING,
+        )
 
     def test_starlink_payloads_take_the_starlink_category(self):
         for orbit, expected in [
@@ -227,9 +235,9 @@ def _launch(when, mass, orbit="LEO", payload="Sat"):
 class TestUnrecognizedOrbits(unittest.TestCase):
     def test_lists_each_launch_that_no_category_recognizes(self):
         when = datetime.datetime(2026, 5, 1)
-        orbits = ["LEO", "Cislunar", "Molniya", "inclined meo", "Cislunar", ""]
+        orbits = ["LEO", "Nowhere", "Molniya", "inclined meo", "Nowhere", ""]
         launches = [_launch(when, 1, orbit=orbit) for orbit in orbits]
-        self.assertEqual(unrecognized_orbits(launches), ["Cislunar", "Cislunar", ""])
+        self.assertEqual(unrecognized_orbits(launches), ["Nowhere", "Nowhere", ""])
 
 
 class TestCategoryChanges(unittest.TestCase):

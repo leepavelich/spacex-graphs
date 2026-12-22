@@ -86,6 +86,13 @@ Open the failed run linked in the `scheduled-graph-update` issue and read its an
 
 - If a past year has no Falcon launches, or many published launches from one year go missing, check whether Wikipedia moved them to their own archive page. This can happen at any time of year. Add the new page and its table layout to `WIKIPEDIA_PAGES` in `config.py`. Don't delete the CSV for this: the launches still exist, and without the baseline a partial move could be published.
 - If a published launch or its mass goes missing or stops counting, its reported mass drops sharply, or many launches change orbit category, check Wikipedia and the parser first. If the source change is genuine and should pass, explain it in a PR and delete `outputs/spacex_launches.csv` in that PR. The next scheduled run will establish a fresh validation baseline.
+- If orbits aren't recognized, map their exact text to a category in `ORBIT_MAPPING` in `config.py`. A warning about one or two new orbits is fixed the same way.
+- If outcomes aren't recognized, check that the table's outcome column hasn't moved. If the wording is just new, teach `_SUCCESS` or `_FAILURE` in `validation.py` to match it.
+- If a row can't be parsed or a page has no launches, compare the page's table with its row parser in `parsing.py`. A mistyped date is quicker to correct on Wikipedia.
+- If a payload mass is implausible, check it against the launch's source and correct Wikipedia if it's a typo. Raise the vehicle's limit in `MAX_PAYLOAD_MASS_KG` only for a real payload.
+- If no Falcon launch is recent but launches have continued, look for a new page or table layout. If SpaceX really has paused, raise `MAX_DAYS_SINCE_LAUNCH` until launches resume.
+
+The daily job runs the tests before it renders. Adding a page or an orbit, or raising the launch gap to at most 120 days, needs no test changes. Changing or removing an existing page, orbit, or other limit also means updating the test that pins it.
 
 ## Project Structure
 
