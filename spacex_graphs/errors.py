@@ -19,7 +19,7 @@ class EmptyPageError(DataError):
 
 
 class MissingYearsError(DataError):
-    """Past years that should have launches have none."""
+    """Past years that should have Falcon launches have none."""
 
 
 class NoRecentLaunchesError(DataError):

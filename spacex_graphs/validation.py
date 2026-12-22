@@ -179,16 +179,18 @@ def check_payload_masses(records: Iterable[LaunchRecord]) -> None:
 
 
 def check_year_coverage(records: Iterable[LaunchRecord], today: datetime.date) -> None:
-    """Fails when a past year since FIRST_CONTINUOUS_YEAR has no launches.
+    """Fails when a past year since FIRST_CONTINUOUS_YEAR has no Falcon launches.
 
-    That is what happens when Wikipedia moves last year's launches into a
-    page that isn't in WIKIPEDIA_PAGES yet. The current year may be empty.
+    That is what happens when Wikipedia moves a year's Falcon launches into a
+    page that isn't in WIKIPEDIA_PAGES yet. Starship launches don't count: they
+    are on a page of their own, so they would hide the gap. The current year
+    may be empty.
     """
-    years = {record.year for record in records}
+    years = {r.year for r in records if r.vehicle.startswith("Falcon")}
     missing = [y for y in range(FIRST_CONTINUOUS_YEAR, today.year) if y not in years]
     if missing:
         raise MissingYearsError(
-            "no launches found for "
+            "no Falcon launches found for "
             + ", ".join(map(str, missing))
             + " (has Wikipedia moved them to a page not in WIKIPEDIA_PAGES?)"
         )
@@ -358,5 +360,6 @@ def check_published_launches(
         )
     if problems:
         raise PublishedLaunchesLostError(
-            ". ".join(problems) + " (has part of a Wikipedia table stopped parsing?)"
+            ". ".join(problems) + " (has part of a Wikipedia table stopped parsing, "
+            "or moved to a page not in WIKIPEDIA_PAGES?)"
         )
