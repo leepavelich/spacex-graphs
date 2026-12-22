@@ -19,17 +19,17 @@ Wikipedia gives no payload mass for some launches, mostly classified ones, and t
 Docker installs the pinned dependencies for you. You need Docker with Docker Compose.
 
 ```bash
-docker compose run --rm graphs
+docker compose run --build --rm graphs
 ```
 
-This fetches the Wikipedia pages and saves the graphs and CSV to `outputs/`. A container has no display, so Docker always saves rather than showing the graphs on screen. To add flags, include `--output` too, as in `docker compose run --rm graphs --output -q`. Downloaded pages are kept in a Docker volume, so later runs only re-download pages that changed.
+`--build` keeps the image up to date with the code, and is quick when nothing has changed. The command fetches the Wikipedia pages and saves the graphs and CSV to `outputs/`. A container has no display, so Docker always saves rather than showing the graphs on screen. To add flags, include `--output` too, as in `docker compose run --build --rm graphs --output -q`. Downloaded pages are kept in a Docker volume, so later runs only re-download pages that changed.
 
 The scheduled workflow uses this Dockerfile, whose base image is pinned by digest, for its tests and renders. Local Docker and CI use the same fonts and produce byte-identical SVGs for the same checkout, launch data, UTC date, and image platform. To match CI on an ARM host, run `DOCKER_DEFAULT_PLATFORM=linux/amd64 docker compose run --build --rm graphs`.
 
 The container runs as a user with ID 1000. On a Linux host where your user ID differs, run it as your own user so the files it writes in `outputs/` belong to you:
 
 ```bash
-docker compose run --rm --user "$(id -u):$(id -g)" graphs
+docker compose run --build --rm --user "$(id -u):$(id -g)" graphs
 ```
 
 Keep using the same UID with a given cache volume. Fresh volumes let any UID create files, but the sticky bit prevents non-owners from replacing another UID's files. If you switch UIDs or hit a permission error in an older cache, remove the disposable cache with `docker compose down -v`. This does not remove the bind-mounted `outputs/` directory, which must itself be writable by the UID you run as.
@@ -114,22 +114,9 @@ scripts/check.sh
 
 The script runs the Python checks, dependency audits, and a read-only lockfile sync check. It also runs `actionlint`, `hadolint`, and `shellcheck` when installed locally. CI runs these checks on every pull request, on pushes to `main`, and weekly. It runs the three infrastructure linters in hardened, digest-pinned containers and runs the full unit suite in the same hardened runtime image as the scheduled workflow.
 
-```bash
-ruff check .
-ruff format --check .
-mypy
-coverage erase
-coverage run --branch -m unittest discover -s tests -v
-coverage report --fail-under=95 --show-missing
-pip-audit --progress-spinner off --disable-pip --require-hashes -r requirements.txt
-pip-audit --progress-spinner off --disable-pip --require-hashes -r requirements-dev.txt
-scripts/check.sh --locks-only
-# If installed locally, these are the same linters CI runs in Docker
-actionlint
-hadolint Dockerfile
-shellcheck scripts/*.sh
+To repeat CI's Docker smoke checks and its unit tests in the runtime image, run:
 
-# Docker smoke checks and unit tests
+```bash
 docker build --tag spacex-graphs .
 docker run --rm spacex-graphs --help
 docker run --rm --user 12345:12345 --read-only --tmpfs /tmp \
@@ -152,7 +139,7 @@ UV_EXCLUDE_NEWER="$cutoff" scripts/update-locks.sh --upgrade
 
 Set the environment variable rather than passing `--exclude-newer`, which would change the lock header. CI fails if a lock doesn't match its `.in` file.
 
-Leave committing the generated SVGs and CSV to the scheduled workflow. Use the CI Docker platform for preview renders when you need a byte-for-byte match. Matplotlib uses its bundled DejaVu Sans font, but FreeType builds and other platform rendering differences can change a native render.
+Leave committing the generated SVGs and CSV to the scheduled workflow. A local run changes those tracked files, which can block the next `git pull`; run `git restore 'outputs/*.svg' 'outputs/*.csv'` to discard your copies. Use the CI Docker platform for preview renders when you need a byte-for-byte match. Matplotlib uses its bundled DejaVu Sans font, but FreeType builds and other platform rendering differences can change a native render.
 
 ## License
 
