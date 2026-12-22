@@ -279,7 +279,11 @@ def _use_response[T](
         )
     result = parse(content)
     if not result:
-        return _fall_back(entry, parse, "HTTP 200, but nothing usable in the page")
+        return _fall_back(
+            entry,
+            parse,
+            "HTTP 200, but nothing usable in it; its layout may have changed",
+        )
     _store(entry, response, content)
     return result, False
 
