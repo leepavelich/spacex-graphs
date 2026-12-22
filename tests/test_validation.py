@@ -519,11 +519,21 @@ class TestCheckPublishedLaunches(unittest.TestCase):
 
 class TestCheckRecentLaunch(unittest.TestCase):
     def test_no_records_raises_a_data_error(self):
-        with self.assertRaisesRegex(NoRecentLaunchesError, "no launches found"):
+        with self.assertRaisesRegex(NoRecentLaunchesError, "no Falcon launches found"):
             check_recent_launch(iter(()), TODAY)
 
     def test_launch_within_the_limit_passes(self):
         check_recent_launch([_launch(2026, 9, 3)], TODAY)  # 30 days before TODAY
+
+    def test_a_recent_starship_launch_does_not_hide_a_falcon_gap(self):
+        starship = _launch(2026, 10, 2, vehicle="Block 3 Starship")
+        for falcon in ([], [_launch(2026, 9, 2)]):
+            with (
+                self.subTest(falcon=falcon),
+                self.assertRaisesRegex(NoRecentLaunchesError, "Falcon"),
+            ):
+                check_recent_launch([*falcon, starship], TODAY)
+        check_recent_launch([_launch(2026, 9, 3), starship], TODAY)
 
     def test_launch_older_than_the_limit_fails(self):
         with self.assertRaises(NoRecentLaunchesError) as ctx:

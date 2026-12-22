@@ -18,12 +18,16 @@ class EmptyPageError(DataError):
     """A Wikipedia page yielded no launch records."""
 
 
+class UnparsedLaunchError(DataError):
+    """A Wikipedia table row looks like a launch but can't be read as one."""
+
+
 class MissingYearsError(DataError):
     """Past years that should have Falcon launches have none."""
 
 
 class NoRecentLaunchesError(DataError):
-    """No launches were found, or the newest one is too old."""
+    """No Falcon launches were found, or the newest one is too old."""
 
 
 class ImplausibleMassError(DataError):

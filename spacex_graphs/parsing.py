@@ -10,6 +10,7 @@ from typing import Final, NamedTuple, assert_never
 from bs4 import BeautifulSoup, Tag
 
 from spacex_graphs.config import TableLayout
+from spacex_graphs.errors import UnparsedLaunchError
 
 # A footnote marker such as "[12]" or "[a]"
 FOOTNOTE = re.compile(r"\[[^\]]*\]")
@@ -78,6 +79,12 @@ _RANGE_AFTER = re.compile(
     rf"^\s*(?:[-\u2013\u2014]|to\b)\s*(?:\d{{1,2}}(?=[\s,])|(?:{_MONTH})\b)",
     re.IGNORECASE,
 )
+# A cell that names a month and year in either order, or an ISO date, whether or
+# not parse_launch_datetime can read it
+_DATED = re.compile(
+    rf"^(?=.*\b(?:{_MONTH})\b)(?=.*(?<!\d)20\d\d(?!\d))|(?<!\d)20\d\d-\d\d-\d\d(?!\d)",
+    re.IGNORECASE,
+)
 _TIME = r"(?<![\d:])(\d{1,2}):(\d{2})(?!\d)"
 _SECONDS = r"(?::\d{2})?"
 # A launch window marked UTC, "14:30 – 15:00 UTC", opens at its first time
@@ -117,7 +124,7 @@ def parse_launch_datetime(text: str) -> datetime.datetime | None:
     Returns None if no single valid date is found, including when the cell
     looks like a date but isn't one ("Mid 2026 to 2027", "31 February 2026",
     "Maybe 12, 2026") or is a range ("1–3 May 2026", "May 31 – June 2,
-    2026"), so one malformed cell can't abort the whole run. The result is a
+    2026"); parse_launch_page decides what that means for its row. The result is a
     naive datetime in UTC, as Wikipedia gives launch times.
     """
     day_first = _DAY_FIRST.search(text)
@@ -514,6 +521,25 @@ def _parse_starship_launch(rows: Sequence[Sequence[Tag]]) -> LaunchRecord | None
     )
 
 
+def _check_not_a_launch(cols: Sequence[Tag], planned_columns: int) -> None:
+    """Fails if a skipped row looks like a launch that has taken place.
+
+    Those rows have more columns than planned launches do, so a dated one that
+    can't be parsed means a changed layout or a malformed date. Skipping it
+    would leave that launch out of the graphs with nothing to notice. The date
+    is second if the flight number before it is a data cell, not a header.
+    """
+    if len(cols) <= planned_columns:
+        return
+    for date in map(_cell_text, cols[:2]):
+        if _DATED.search(date):
+            raise UnparsedLaunchError(
+                f"could not parse the launch row dated {date!r}, which has "
+                f"{len(cols)} columns (has the Wikipedia table layout changed, or "
+                "is its date malformed?)"
+            )
+
+
 def parse_launch_page(layout: TableLayout, content: bytes | str) -> list[LaunchRecord]:
     """Parses all launch records from a Wikipedia launch-list page.
 
@@ -527,12 +553,15 @@ def parse_launch_page(layout: TableLayout, content: bytes | str) -> list[LaunchR
     are joined with " + " and its outcomes (when payloads have their own)
     with "; ", and its mass is the sum of the payloads' reported masses, or
     None if none is reported. Its orbit is the first payload's.
+
+    Raises UnparsedLaunchError for a row that looks like a past launch but
+    can't be parsed, rather than leaving the launch out.
     """
     match layout:
         case "falcon":
-            parse_launch = _parse_falcon_launch
+            parse_launch, planned_columns = _parse_falcon_launch, 6
         case "starship":
-            parse_launch = _parse_starship_launch
+            parse_launch, planned_columns = _parse_starship_launch, 7
         case _:
             assert_never(layout)
 
@@ -541,6 +570,8 @@ def parse_launch_page(layout: TableLayout, content: bytes | str) -> list[LaunchR
     for table in soup.find_all("table", {"class": "wikitable"}):
         for rows in _launch_rows(table):
             record = parse_launch(rows)
-            if record is not None:
+            if record is None:
+                _check_not_a_launch(rows[0], planned_columns)
+            else:
                 records.append(record)
     return records
