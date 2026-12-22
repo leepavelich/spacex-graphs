@@ -66,8 +66,8 @@ Downloaded pages are cached in `.cache/`. The script asks Wikipedia for updates 
 
 The run exits with code 1 and does not publish when any of these checks fails.
 
-- A Wikipedia page parses to no launches, or a completed year from 2012 onwards has no Falcon launches.
-- A Wikipedia page can't be fetched and has no usable cached copy confirmed current within the past three days.
+- A completed year from 2012 onwards has no Falcon launches.
+- A Wikipedia page can't be fetched or parses to no launches, and has no usable cached copy confirmed current within the past three days. With such a copy, the run succeeds on the cached data and prints a warning, so a page whose layout has changed can take up to three days to fail the run.
 - No launch is found within the past 30 days.
 - A launch in the published CSV is missing, its known mass becomes unknown, or its reported mass drops by both more than 50% and at least 1,000 kg.
 - A reported payload mass is negative or exceeds its vehicle's plausibility limit.

@@ -353,14 +353,24 @@ class TestFetchWithCache(unittest.TestCase):
         with self.assertLogs(cache.logger, "WARNING") as logs:
             result, _ = self._fetch(parse)
         self.assertEqual(result, [b"good"])
-        self.assertIn("nothing usable", logs.output[0])
+        self.assertIn("its layout may have changed", logs.output[0])
         with open(cache._cache_paths(URL, self._tmp.name)[1], "rb") as f:
             self.assertEqual(f.read(), b"good")
 
     def test_unusable_download_without_cache_is_an_error(self):
         self.get.return_value = _response(200, b"maintenance page")
-        with self.assertRaises(cache.FetchError):
+        with self.assertRaisesRegex(cache.FetchError, "its layout may have changed"):
             self._fetch(lambda content: [])
+
+    def test_unusable_download_with_a_stale_cached_copy_is_an_error(self):
+        # A changed layout may be covered by the cache only for so long
+        self._prime(b"good")
+        self._set_verified_at(NOW - STALE_CACHE_LIMIT - datetime.timedelta(minutes=1))
+        self.get.return_value = _response(200, b"new layout")
+        with self.assertRaisesRegex(
+            cache.StaleCacheError, "its layout may have changed"
+        ):
+            self._fetch(lambda content: [content] if content == b"good" else [])
 
     def test_cache_writes_leave_no_temporary_files(self):
         self._prime()
