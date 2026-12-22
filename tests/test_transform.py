@@ -309,6 +309,34 @@ class TestChartCaption(unittest.TestCase):
         self.assertIn("2 successful launches", caption)
         self.assertIn("count as 0 kg", caption)
 
+    def test_gives_the_latest_two_years_shares_of_unknown_masses(self):
+        def launches(year, known, unknown):
+            when = datetime.datetime(year, 5, 1)
+            return [_launch(when, 1)] * known + [_launch(when, None)] * unknown
+
+        failed = _launch(datetime.datetime(2026, 5, 1), None)._replace(
+            outcome="Failure"
+        )
+        older, last, latest = (
+            launches(2024, 1, 4),
+            launches(2025, 9, 1),
+            launches(2026, 3, 2),
+        )
+        for records, expected in (
+            (
+                [*older, *last, *latest, failed],
+                "7 successful launches with unknown or classified payload mass "
+                "count as 0 kg, including 2 of 5 in 2026 and 1 of 10 in 2025.",
+            ),
+            ([*older, *last, *launches(2026, 3, 0)], "including 1 of 10 in 2025."),
+            ([*older, *launches(2026, 3, 0)], "4 successful launches"),
+            (launches(2026, 3, 0), "count as 0 kg."),
+        ):
+            with self.subTest(expected=expected):
+                caption = chart_caption(build_dataframe(records))
+                self.assertIn(expected, caption)
+                self.assertEqual("including" in caption, "including" in expected)
+
     def test_empty_frames_have_no_latest_date(self):
         for frame in (LaunchFrame(pd.DataFrame()), build_dataframe([])):
             caption = chart_caption(frame)

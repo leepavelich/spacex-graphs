@@ -160,22 +160,30 @@ def chart_caption(df: LaunchFrame) -> str:
     """The note under each chart: its source, how current it is, and the
     launches whose unknown mass counts as zero.
 
-    Built only from the data (not the clock), so the charts change only when
+    It gives the latest two years' shares because unknown masses are unevenly
+    spread: a year with more of them looks lighter than it was. Built only from the data (not the clock), so the charts change only when
     the launches do.
     """
     source = "Data: Wikipedia contributors, CC BY-SA 4.0"
     if df.empty:
         return f"{source}. No launches available."
     latest = df[Col.DATETIME].max()
-    unknown = int(
-        (df[Col.REPORTED_MASS].isna() & df[Col.OUTCOME].map(launch_succeeded)).sum()
-    )
+    successes = df[df[Col.OUTCOME].map(launch_succeeded)]
+    launched = successes[Col.YEAR].value_counts()
+    unknowns = successes.loc[successes[Col.REPORTED_MASS].isna(), Col.YEAR]
+    unknown = len(unknowns)
+    shares = [
+        f"{missing} of {launched[year]} in {year}"
+        for year in (latest.year, latest.year - 1)
+        if (missing := int((unknowns == year).sum()))
+    ]
+    including = f", including {' and '.join(shares)}" if shares else ""
     launches = "launch" if unknown == 1 else "launches"
     count = "counts" if unknown == 1 else "count"
     return (
         f"{source}, launches through "
-        f"{latest.day} {latest:%B %Y}. {unknown} successful {launches} with unknown or "
-        f"classified payload mass {count} as 0 kg."
+        f"{latest.day} {latest:%B %Y}.\n{unknown} successful {launches} with unknown "
+        f"or classified payload mass {count} as 0 kg{including}."
     )
 
 
