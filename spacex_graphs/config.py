@@ -74,6 +74,10 @@ DEFAULT_MAX_PAYLOAD_MASS_KG: Final = MAX_PAYLOAD_MASS_KG["Starship"]
 MAX_PUBLISHED_MASS_DROP_FRACTION: Final = 0.5
 MIN_PUBLISHED_MASS_DROP_KG: Final = 1_000
 
+# Wikipedia sometimes corrects a published launch's orbit. Tolerate a few in one
+# run, with a warning, but catch a change to a whole table's orbits or payloads.
+MAX_PUBLISHED_CATEGORY_CHANGES: Final = 5
+
 # A launch with an unfamiliar outcome counts as 0 kg. Tolerate one or two, with a
 # warning for each run, but catch a swapped or reworded column. This is a count,
 # not a fraction, so it stays as strict as the history grows.

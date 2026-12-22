@@ -128,8 +128,17 @@ _CSV_DATE = "Date"
 _CSV_VEHICLE = Col.VEHICLE
 _CSV_PAYLOAD = Col.PAYLOAD
 _CSV_REPORTED_MASS = "Payload Mass (kg)"
+_CSV_RAW_ORBIT = Col.ORBIT
+_CSV_COUNTED_MASS = "Counted Mass (kg)"
 _BASELINE_COLUMNS = frozenset(
-    {_CSV_DATE, _CSV_VEHICLE, _CSV_PAYLOAD, _CSV_REPORTED_MASS}
+    {
+        _CSV_DATE,
+        _CSV_VEHICLE,
+        _CSV_PAYLOAD,
+        _CSV_REPORTED_MASS,
+        _CSV_RAW_ORBIT,
+        _CSV_COUNTED_MASS,
+    }
 )
 
 
@@ -192,7 +201,9 @@ def published_launches(output_dir: str) -> list[PublishedLaunch]:
                             date=datetime.date.fromisoformat(row[_CSV_DATE]),
                             vehicle=_unescape_formula(row[_CSV_VEHICLE]),
                             payload=_unescape_formula(row[_CSV_PAYLOAD]),
+                            orbit=_unescape_formula(row[_CSV_RAW_ORBIT]),
                             mass=_published_mass(row[_CSV_REPORTED_MASS]),
+                            counted=int(row[_CSV_COUNTED_MASS]) > 0,
                         )
                     )
                 if not launches:
@@ -261,10 +272,10 @@ def save_launches_csv(df: LaunchFrame, *, output_dir: str) -> None:
             _CSV_VEHICLE: text[Col.VEHICLE],
             _CSV_PAYLOAD: text[Col.PAYLOAD],
             _CSV_REPORTED_MASS: launches[Col.REPORTED_MASS],
-            Col.ORBIT: text[Col.RAW_ORBIT],
+            _CSV_RAW_ORBIT: text[Col.RAW_ORBIT],
             "Orbit Category": launches[Col.ORBIT],
             Col.OUTCOME: text[Col.OUTCOME],
-            "Counted Mass (kg)": launches[Col.MASS],
+            _CSV_COUNTED_MASS: launches[Col.MASS],
         }
     )
 

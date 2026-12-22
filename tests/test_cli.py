@@ -217,9 +217,36 @@ class TestLoadLaunchRecords(unittest.TestCase):
         self.assertIn("more than one page", logs.output[0])
 
     def test_published_launch_going_missing_is_fatal(self):
-        gone = PublishedLaunch(datetime.date(2025, 3, 3), "Falcon 9", "Gone", 1)
+        gone = PublishedLaunch(
+            datetime.date(2025, 3, 3), "Falcon 9", "Gone", "LEO", 1, True
+        )
         with self.assertRaises(validation.PublishedLaunchesLostError):
             self._load(self._pages(EVERY_YEAR), published=[gone])
+
+    def test_published_launches_changing_category(self):
+        published = [
+            PublishedLaunch(
+                r.launch_datetime.date(), r.vehicle, r.payload, "LEO", 1, True
+            )
+            for r in EVERY_YEAR
+        ]
+        for changed, fatal in ((1, False), (6, True)):
+            pages = self._pages(
+                [r._replace(orbit="GTO") for r in EVERY_YEAR[:changed]]
+                + EVERY_YEAR[changed:]
+            )
+            with self.subTest(changed=changed):
+                if fatal:
+                    with self.assertRaises(OrbitIntegrityError):
+                        self._load(pages, published=published)
+                    continue
+                with self.assertLogs(cli.logger, "WARNING") as logs:
+                    self._load(pages, published=published)
+                self.assertIn(
+                    "1 published launches changed orbit category: "
+                    "2012-06-01 Falcon 9: LEO (Starlink) -> GTO/GEO",
+                    logs.output[0],
+                )
 
     def test_no_recent_launch_is_fatal(self):
         stale = [r for r in EVERY_YEAR if r.year < TODAY.year]
@@ -573,13 +600,20 @@ class TestFixtureRoundTrip(unittest.TestCase):
                     datetime.date(2024, 11, 19),
                     "Block 1 Starship",
                     "Plush banana",
+                    "Transatmospheric",
                     None,
+                    False,
                 ),
                 baseline,
             )
             self.assertIn(
                 PublishedLaunch(
-                    datetime.date(2025, 1, 4), "Falcon 9", "Thuraya 4-NGS", 5000
+                    datetime.date(2025, 1, 4),
+                    "Falcon 9",
+                    "Thuraya 4-NGS",
+                    "GTO",
+                    5000,
+                    True,
                 ),
                 baseline,
             )
