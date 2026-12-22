@@ -23,7 +23,8 @@ sum `Counted Mass (kg)`, not `Payload Mass (kg)`.
   those and leaves the others out. It does not estimate missing values, so
   yearly totals are lower bounds. Unknown masses aren't spread evenly across
   years, so each chart's caption gives their share of the successful launches in
-  the latest launch's year and the year before.
+  the latest launch's year and the year before. The bar chart marks years where
+  they exceed 10% with an asterisk, and the cumulative chart has a tick at each.
 - **Multi-payload launches.** Rows that share a date cell via HTML `rowspan`
   become one launch. The parser joins payload names and outcomes and uses the
   first payload's orbit. A shared mass cell is counted only once.

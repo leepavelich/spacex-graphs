@@ -528,6 +528,28 @@ class TestRunWiring(unittest.TestCase):
         self.assertIn("through 30 September 2026", caption)
         self.assertEqual(cumulative.call_args.kwargs["caption"], caption)
 
+    def test_years_missing_mass_are_marked_and_explained(self):
+        when = datetime.datetime(2026, 9, 30)
+        records = [LaunchRecord(2026, "LEO", "Sat", None, when, "F9")]
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            mock.patch.object(
+                cli, "load_launch_records", lambda today, **dirs: records
+            ),
+            mock.patch.object(output, "save_plots") as save,
+        ):
+            cli.run(True, TODAY, output_dir=tmp, cache_dir=tmp)
+        by_year = save.call_args.args[0][output.BY_YEAR_SVG]
+        (label,) = by_year.axes[0].get_xticklabels()
+        self.assertEqual(label.get_text(), "2026 YTD*")
+        self.assertIn("* Low total", by_year.texts[0].get_text())
+        cumulative = save.call_args.args[0][output.CUMULATIVE_SVG]
+        self.assertIn("Ticks mark", cumulative.texts[0].get_text())
+        self.assertNotIn("* Low total", cumulative.texts[0].get_text())
+        self.assertIn(
+            "asterisk: 2026", save.call_args.kwargs["descriptions"][output.BY_YEAR_SVG]
+        )
+
     def test_svgs_are_titled_and_described_for_screen_readers(self):
         records = [
             LaunchRecord(2026, "LEO", "Sat", 5, datetime.datetime(2026, 9, 30), "F9")

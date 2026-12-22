@@ -5,6 +5,7 @@ The figures render on their own Agg canvases, without pyplot.
 
 import datetime
 import itertools
+import math
 import unittest
 from unittest import mock
 
@@ -442,19 +443,54 @@ class TestDirectLabels(unittest.TestCase):
         self.assertEqual(self._labels(ax), [])
 
 
+class TestUnreportedMassTicks(unittest.TestCase):
+    def _record(self, month, mass, year=2026, outcome="Success"):
+        when = datetime.datetime(year, month, 1, 12)
+        return LaunchRecord(year, "LEO", "Sat", mass, when, "F9", outcome)
+
+    def test_a_tick_crosses_the_line_at_each_launch_without_a_mass(self):
+        ax = _plot(
+            [
+                self._record(1, 500),
+                self._record(3, None),
+                self._record(4, None, outcome="Failure"),
+                self._record(5, 700),
+                self._record(7, None),
+                self._record(2, 900, year=2025),
+            ],
+            _LATE,
+        ).axes[0]
+        ticks, dot = ax.collections
+        self.assertEqual(ticks.get_offsets().tolist(), [[61, 500], [183, 1200]])
+        self.assertEqual(to_hex(ticks.get_edgecolor()[0]), YEAR_COLORS[0])
+        self.assertEqual(len(dot.get_offsets()), 1)
+        legend = [text.get_text() for text in ax.get_legend().get_texts()]
+        self.assertEqual(legend, ["2026", "2025"])
+
+    def test_a_tick_shows_behind_the_current_years_dot(self):
+        ax = _plot([self._record(11, None)], datetime.date(2026, 11, 1)).axes[0]
+        ticks, dot = ax.collections
+        self.assertEqual(ticks.get_offsets().tolist(), dot.get_offsets().tolist())
+        tick, diameter = (math.sqrt(marks.get_sizes()[0]) for marks in (ticks, dot))
+        self.assertGreater(tick, diameter + 4)
+
+
 class TestCumulativeLayoutStress(unittest.TestCase):
     """Projected Starship-era data: 14 years, the newest above 20 million kg."""
 
     TODAY = datetime.date(2030, 11, 25)
 
     def setUp(self):
+        records = _projected_records(2017, self.TODAY, _starship_era)
+        # Launches without a mass add ticks
+        records += [record._replace(payload_mass=None) for record in records[::9]]
         self.fig = _plot(
-            _projected_records(2017, self.TODAY, _starship_era),
+            records,
             self.TODAY,
             caption="Data: Wikipedia contributors, CC BY-SA 4.0, launches through "
-            "24 November 2030.\n1,123 successful launches with unknown or classified "
+            "24 November 2030.\n1,123 successful launches with no reported "
             "payload mass count as 0 kg,\nincluding 128 of 1,139 in 2030 and 115 of "
-            "1,167 in 2029.",
+            "1,167 in 2029. Ticks mark these launches.",
         )
         self.fig.draw_without_rendering()
         self.ax = self.fig.axes[0]

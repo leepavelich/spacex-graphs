@@ -11,16 +11,19 @@ from spacex_graphs.transform import (
     LaunchFrame,
     build_cumulative_frame,
     build_dataframe,
+    by_year_caption,
     by_year_summary,
     calendar_day,
     categorize_starlink,
     category_changes,
     chart_caption,
     clean_orbit_category,
+    cumulative_caption,
     cumulative_summary,
     launch_succeeded,
     payload_mass_by_year_orbit,
     unrecognized_orbits,
+    years_missing_mass,
 )
 from spacex_graphs.validation import PublishedLaunch
 
@@ -261,6 +264,64 @@ class TestCategoryChanges(unittest.TestCase):
         )
 
 
+class TestUnreportedMass(unittest.TestCase):
+    def _year(self, year, known, unreported):
+        when = datetime.datetime(year, 5, 1)
+        return [_launch(when, 1)] * known + [_launch(when, None)] * unreported
+
+    def test_years_with_over_a_tenth_unreported_are_missing_mass(self):
+        failure = _launch(datetime.datetime(2023, 5, 1), None)._replace(
+            outcome="Failure"
+        )
+        df = build_dataframe(
+            [
+                *self._year(2010, 0, 1),
+                *[*self._year(2023, 4, 0), failure],  # counts as 0 kg regardless
+                *self._year(2024, 9, 1),  # exactly a tenth
+                *self._year(2025, 8, 1),
+                *self._year(2026, 5, 0),
+            ]
+        )
+        self.assertEqual(years_missing_mass(df), {2010, 2025})
+
+    def test_only_a_chart_with_marked_years_explains_the_mark(self):
+        self.assertEqual(by_year_caption("Source.", frozenset()), "Source.")
+        self.assertEqual(
+            by_year_caption("Source.", {2026}),
+            "Source.\n* Low total: over 10% of that year's successful launches "
+            "have no reported mass.",
+        )
+
+    def test_only_a_chart_with_ticks_explains_them(self):
+        for unreported, expected in (
+            (0, "Source."),
+            (1, "Source. Ticks mark these launches."),
+        ):
+            df = build_dataframe(self._year(2026, 1, unreported))
+            frame = build_cumulative_frame(df, datetime.date(2026, 8, 1))
+            with self.subTest(unreported=unreported):
+                self.assertEqual(cumulative_caption("Source.", frame), expected)
+
+    def test_the_summary_names_the_marked_years(self):
+        frame = payload_mass_by_year_orbit(build_dataframe(self._year(2026, 1, 1)))
+        self.assertNotIn("asterisk", by_year_summary(frame, 2026))
+        self.assertTrue(
+            by_year_summary(frame, 2026, {2026, 2010}).endswith(
+                " Marked with an asterisk: 2010, 2026."
+            )
+        )
+
+    def test_cumulative_points_flag_successes_without_a_mass(self):
+        when = datetime.datetime(2026, 5, 1)
+        unreported = _launch(when.replace(month=6), None)
+        failure = _launch(when.replace(month=7), None)._replace(outcome="Failure")
+        df = build_dataframe([_launch(when, 1), unreported, failure])
+        frame = build_cumulative_frame(df, datetime.date(2026, 8, 1))
+        self.assertEqual(
+            frame["MassUnreported"].tolist(), [False, False, True, False, False]
+        )
+
+
 class TestBuildDataFrame(unittest.TestCase):
     def test_keeps_raw_orbit_alongside_category(self):
         df = build_dataframe([_launch(datetime.datetime(2024, 1, 5), 1, "GTO[12]")])
@@ -337,7 +398,7 @@ class TestChartCaption(unittest.TestCase):
         self.assertIn("Wikipedia contributors", caption)
         self.assertIn("CC BY-SA 4.0", caption)
         self.assertIn("through 2 September 2026", caption)
-        self.assertIn("1 successful launch with unknown", caption)
+        self.assertIn("1 successful launch with no reported", caption)
         self.assertIn("counts as 0 kg", caption)
 
     def test_multiple_unknown_masses_use_plural(self):
@@ -362,7 +423,7 @@ class TestChartCaption(unittest.TestCase):
         for records, expected in (
             (
                 [*older, *last, *latest, failed],
-                "7 successful launches with unknown or classified payload mass "
+                "7 successful launches with no reported payload mass "
                 "count as 0 kg,\nincluding 2 of 5 in 2026 and 1 of 10 in 2025.",
             ),
             ([*older, *last, *launches(2026, 3, 0)], "including 1 of 10 in 2025."),

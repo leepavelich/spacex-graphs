@@ -88,6 +88,10 @@ MAX_UNRECOGNIZED_OUTCOMES: Final = 2
 # This is a count, not a fraction, so it stays as strict as the history grows.
 MAX_UNRECOGNIZED_ORBITS: Final = 5
 
+# The bar chart marks a year's total as low when more than this share of its
+# successful launches have no reported mass
+MARK_UNREPORTED_MASS_ABOVE: Final = 0.1
+
 # The cumulative graph only shows years from this one onwards
 MIN_CUMULATIVE_YEAR: Final = 2017
 

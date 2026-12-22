@@ -4,7 +4,7 @@ This project contains a Python script that fetches data about SpaceX launches fr
 
 The scraper reads Wikipedia's year-specific Falcon launch archives as well as the current Falcon and Starship launch pages. The graphs and CSV are derived from those pages, written by Wikipedia contributors and licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
-Wikipedia gives no payload mass for some launches, mostly classified ones, and the graphs count those as 0 kg. Treat each total as a lower bound, and compare years with care: some years have more unknown masses than others. The caption under each chart gives the number for the latest two years.
+Wikipedia gives no payload mass for some launches, mostly classified ones, and the graphs count those as 0 kg. Treat each total as a lower bound, and compare years with care: some years have more unknown masses than others. On the cumulative chart, a tick crosses the line at each launch without a reported mass, so a flat stretch full of ticks is missing data rather than launches. The bar chart puts an asterisk on years where more than 10% of successful launches have no reported mass. The caption under each chart gives the number for the latest two years.
 
 ## Payload Mass Launched by Year and Destination
 

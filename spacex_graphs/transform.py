@@ -3,7 +3,7 @@
 import datetime
 import re
 from collections import Counter, defaultdict
-from collections.abc import Iterable, Sequence
+from collections.abc import Collection, Iterable, Sequence
 from types import MappingProxyType
 from typing import Final, NewType
 
@@ -15,6 +15,7 @@ from spacex_graphs.config import (
     HELIOCENTRIC,
     LEO_OTHER,
     LEO_STARLINK,
+    MARK_UNREPORTED_MASS_ABOVE,
     MEO,
     MIN_CUMULATIVE_YEAR,
     ORBIT_MAPPING,
@@ -46,6 +47,7 @@ class Col:
     OUTCOME: Final = "Outcome"
     DAY_OF_YEAR: Final = "DayOfYear"
     CUMULATIVE_MASS: Final = "CumulativePayloadMass"
+    MASS_UNREPORTED: Final = "MassUnreported"
 
 
 # The three frame shapes passed between transform, plotting, and output. They
@@ -196,13 +198,47 @@ def build_dataframe(records: Sequence[LaunchRecord]) -> LaunchFrame:
     return LaunchFrame(df)
 
 
+def _mass_unreported(df: LaunchFrame) -> pd.Series[bool]:
+    """Whether each launch succeeded but counts as 0 kg for want of a mass."""
+    return df[Col.REPORTED_MASS].isna() & df[Col.OUTCOME].map(launch_succeeded)
+
+
+def years_missing_mass(df: LaunchFrame) -> frozenset[int]:
+    """The years whose totals are well short because many masses are unreported."""
+    launched = df.loc[df[Col.OUTCOME].map(launch_succeeded), Col.YEAR].value_counts()
+    unreported = df.loc[_mass_unreported(df), Col.YEAR].value_counts()
+    share = unreported / launched
+    return frozenset(share.index[share > MARK_UNREPORTED_MASS_ABOVE].astype(int))
+
+
+def by_year_caption(caption: str, incomplete_years: Collection[int]) -> str:
+    """chart_caption for the bar chart, which marks the incomplete_years."""
+    if not incomplete_years:
+        return caption
+    return (
+        f"{caption}\n* Low total: over {MARK_UNREPORTED_MASS_ABOVE:.0%} of that "
+        "year's successful launches have no reported mass."
+    )
+
+
+def cumulative_caption(caption: str, frame: CumulativeFrame) -> str:
+    """chart_caption for the cumulative chart, which has ticks on its lines.
+
+    The caption explains them, on its last line, because a legend entry or
+    another line would leave less room for the data.
+    """
+    if not frame[Col.MASS_UNREPORTED].any():
+        return caption
+    return f"{caption} Ticks mark these launches."
+
+
 def chart_caption(df: LaunchFrame) -> str:
     """The note under each chart: its source, how current it is, and the
-    launches whose unknown mass counts as zero.
+    launches that count as zero because their mass isn't reported.
 
-    It gives the latest two years' shares because unknown masses are unevenly
-    spread: a year with more of them looks lighter than it was. Built only from the data (not the clock), so the charts change only when
-    the launches do.
+    It gives the latest two years' shares because missing masses are unevenly
+    spread: a year with more of them looks lighter than it was. Built only from
+    the data (not the clock), so the charts change only when the launches do.
     """
     source = "Data: Wikipedia contributors, CC BY-SA 4.0"
     if df.empty:
@@ -210,20 +246,20 @@ def chart_caption(df: LaunchFrame) -> str:
     latest = df[Col.DATETIME].max()
     successes = df[df[Col.OUTCOME].map(launch_succeeded)]
     launched = successes[Col.YEAR].value_counts()
-    unknowns = successes.loc[successes[Col.REPORTED_MASS].isna(), Col.YEAR]
-    unknown = len(unknowns)
+    unreported = df.loc[_mass_unreported(df), Col.YEAR]
+    total = len(unreported)
     shares = [
         f"{missing} of {launched[year]} in {year}"
         for year in (latest.year, latest.year - 1)
-        if (missing := int((unknowns == year).sum()))
+        if (missing := int((unreported == year).sum()))
     ]
     including = f",\nincluding {' and '.join(shares)}" if shares else ""
-    launches = "launch" if unknown == 1 else "launches"
-    count = "counts" if unknown == 1 else "count"
+    launches = "launch" if total == 1 else "launches"
+    count = "counts" if total == 1 else "count"
     return (
         f"{source}, launches through "
-        f"{latest.day} {latest:%B %Y}.\n{unknown} successful {launches} with unknown "
-        f"or classified payload mass {count} as 0 kg{including}."
+        f"{latest.day} {latest:%B %Y}.\n{total} successful {launches} with no "
+        f"reported payload mass {count} as 0 kg{including}."
     )
 
 
@@ -263,16 +299,21 @@ def build_cumulative_frame(df: LaunchFrame, today: datetime.date) -> CumulativeF
     January 1st, so its line starts at the origin, and a point at the end of
     its period (December 31st, or `today` for the current year), so its line
     extends to there. Returns one row per point, with "DayOfYear" (the day on
-    the shared leap-year calendar: see calendar_day) and
-    "CumulativePayloadMass" ready to plot.
+    the shared leap-year calendar: see calendar_day), "CumulativePayloadMass",
+    and "MassUnreported" (a launch that should have raised the line) ready to
+    plot.
     """
     recent = df[df[Col.YEAR] >= MIN_CUMULATIVE_YEAR]
+    launches = recent[[Col.YEAR, Col.MASS, Col.DATETIME]].assign(
+        **{Col.MASS_UNREPORTED: _mass_unreported(LaunchFrame(recent))}
+    )
     years = recent[Col.YEAR].unique()
     starts = pd.DataFrame(
         {
             Col.YEAR: years,
             Col.MASS: 0,
             Col.DATETIME: [datetime.datetime(y, 1, 1) for y in years],
+            Col.MASS_UNREPORTED: False,
         }
     )
     ends = pd.DataFrame(
@@ -280,13 +321,11 @@ def build_cumulative_frame(df: LaunchFrame, today: datetime.date) -> CumulativeF
             Col.YEAR: years,
             Col.MASS: 0,
             Col.DATETIME: [_period_end(y, today) for y in years],
+            Col.MASS_UNREPORTED: False,
         }
     )
 
-    points = pd.concat(
-        [starts, recent[[Col.YEAR, Col.MASS, Col.DATETIME]], ends],
-        ignore_index=True,
-    )
+    points = pd.concat([starts, launches, ends], ignore_index=True)
     points[Col.DATETIME] = pd.to_datetime(points[Col.DATETIME])
     # Keep boundaries on the correct side of any launches at the exact time.
     points = points.sort_values([Col.YEAR, Col.DATETIME], kind="stable")
@@ -306,7 +345,11 @@ def _by_year(series: pd.Series[float]) -> dict[int, float]:
     )
 
 
-def by_year_summary(frame: YearOrbitFrame, current_year: int | None = None) -> str:
+def by_year_summary(
+    frame: YearOrbitFrame,
+    current_year: int | None = None,
+    incomplete_years: Collection[int] = (),
+) -> str:
     """A text description of the bar chart for screen readers.
 
     Like chart_caption, it is built only from the data.
@@ -326,6 +369,9 @@ def by_year_summary(frame: YearOrbitFrame, current_year: int | None = None) -> s
         )
     if current_year in totals:
         parts.append(f"{current_year} so far totals {_kg(totals[current_year])}.")
+    if incomplete_years:
+        years = ", ".join(map(str, sorted(incomplete_years)))
+        parts.append(f"Marked with an asterisk: {years}.")
     return " ".join(parts)
 
 

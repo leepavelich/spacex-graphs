@@ -366,6 +366,18 @@ class TestPlotPayloadMassByYear(unittest.TestCase):
         self.assertEqual([text.get_text() for text in fig.texts], ["Source: test"])
         self.assertEqual(mcolors.to_hex(fig.texts[0].get_color()), "#595959")
 
+    def test_incomplete_years_get_an_asterisk(self):
+        df = build_dataframe(
+            [_record(y, "LEO", "Starlink", 1000) for y in (2024, 2025, 2026)]
+        )
+        ax = plot_payload_mass_to_orbit_by_year(
+            payload_mass_by_year_orbit(df),
+            current_year=2026,
+            incomplete_years={2024, 2026},
+        ).axes[0]
+        labels = [label.get_text() for label in ax.get_xticklabels()]
+        self.assertEqual(labels, ["2024*", "2025", "2026 YTD*"])
+
     def test_titles_name_spacex_and_year_labels_are_angled(self):
         df = build_dataframe([_record(2025, "LEO", "Starlink A", 1000)])
         ax = plot_payload_mass_to_orbit_by_year(payload_mass_by_year_orbit(df)).axes[0]
