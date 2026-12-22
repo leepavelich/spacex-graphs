@@ -357,6 +357,12 @@ class TestPlotPayloadMassByYear(unittest.TestCase):
         )
         labels = [label.get_text() for label in fig.axes[0].get_xticklabels()]
         self.assertEqual(labels, ["2025", "2026 YTD"])
+        # In early January, last year is finished and this year has no bar yet
+        ax = plot_payload_mass_to_orbit_by_year(
+            payload_mass_by_year_orbit(df), current_year=2027
+        ).axes[0]
+        labels = [label.get_text() for label in ax.get_xticklabels()]
+        self.assertEqual(labels, ["2025", "2026"])
         self.assertEqual([text.get_text() for text in fig.texts], ["Source: test"])
         self.assertEqual(mcolors.to_hex(fig.texts[0].get_color()), "#595959")
 

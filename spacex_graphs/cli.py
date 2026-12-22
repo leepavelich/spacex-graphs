@@ -222,6 +222,9 @@ def _configure_logging(quiet: bool) -> None:
         format="%(message)s",
         handlers=[progress, problems],
     )
+    # urllib3 warns about each retry. The cache reports the result, and GitHub
+    # shows only the first few annotations, which the retries would use up.
+    logging.getLogger("urllib3").setLevel(logging.ERROR)
 
 
 def main() -> None:

@@ -127,6 +127,10 @@ class TestParsePayloadMassText(unittest.TestCase):
     def test_kg_figure_wins_over_leading_pounds(self):
         self.assertEqual(parse_payload_mass_text("75,200 lb (34,100 kg)"), 34100)
 
+    def test_kg_wins_over_tonnes_in_either_order(self):
+        self.assertEqual(parse_payload_mass_text("16,250 kg (16.3 t)"), 16250)
+        self.assertEqual(parse_payload_mass_text("16.3 t (16,250 kg)"), 16250)
+
     def test_tonnes_and_lbs(self):
         self.assertEqual(parse_payload_mass_text("1.5 t"), 1500)
         self.assertEqual(parse_payload_mass_text("~100 tonnes"), 100000)
