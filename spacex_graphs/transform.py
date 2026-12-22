@@ -177,7 +177,7 @@ def chart_caption(df: LaunchFrame) -> str:
         for year in (latest.year, latest.year - 1)
         if (missing := int((unknowns == year).sum()))
     ]
-    including = f", including {' and '.join(shares)}" if shares else ""
+    including = f",\nincluding {' and '.join(shares)}" if shares else ""
     launches = "launch" if unknown == 1 else "launches"
     count = "counts" if unknown == 1 else "count"
     return (

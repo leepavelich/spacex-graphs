@@ -121,6 +121,17 @@ DARK_MODE_DATA_COLORS: Final[Mapping[str, str]] = MappingProxyType(
     }
 )
 
+# The figure is small for its text because a phone shows the README's charts at
+# about 360 px wide, scaling everything down with the width. At that size every
+# label must stay at least MIN_PHONE_TEXT_PX tall, which the tests check; only
+# the bar totals go below it, once there are too many bars for them to fit. All
+# sizes but the figure's are in points.
+FIGURE_SIZE: Final = (7.5, 6.2)
+FONT_SIZE: Final = 11
+SMALL_FONT_SIZE: Final = 9
+PHONE_WIDTH_PX: Final = 358
+MIN_PHONE_TEXT_PX: Final = 5.9
+
 # Fixed IDs for the backgrounds that output's dark-mode stylesheet recolors,
 # so it doesn't depend on the order matplotlib numbers its SVG groups in
 FIGURE_BACKGROUND_ID: Final = "sg-fig-bg"
@@ -133,6 +144,7 @@ LEGEND_BACKGROUND_ID: Final = "sg-legend-bg"
 CHART_STYLE: Final[Mapping[str, object]] = MappingProxyType(
     {
         "font.family": ["DejaVu Sans"],
+        "font.size": FONT_SIZE,
         "figure.facecolor": BACKGROUND_COLOR,
         "axes.facecolor": BACKGROUND_COLOR,
         "text.color": TEXT_COLOR,
@@ -147,6 +159,10 @@ CHART_STYLE: Final[Mapping[str, object]] = MappingProxyType(
 
 # Bar totals sit this far above the tallest bar's top, as a fraction of it
 _BAR_HEADROOM = 0.08
+# The widest a bar total gets ("285k"), in ems, and the most of the distance
+# between neighboring bars it may fill
+_BAR_TOTAL_EMS = 2.5
+_BAR_TOTAL_FILL = 0.92
 # Each bar's width, as a fraction of the distance between neighboring bars
 _BAR_WIDTH = 0.5
 
@@ -161,7 +177,7 @@ _DAY_PADDING = 6
 # Direct year labels in the cumulative chart's right margin: their font size,
 # how far right of the axes they sit, and the least distance between the
 # centers of two labels, all in points
-_END_LABEL_FONT_SIZE = 8
+_END_LABEL_FONT_SIZE = 10
 _END_LABEL_OFFSET = 10
 _END_LABEL_SPACING = _END_LABEL_FONT_SIZE * 1.3
 
@@ -170,9 +186,12 @@ _END_LABEL_SPACING = _END_LABEL_FONT_SIZE * 1.3
 # rather than out in the margin, where it would float far from its line
 MARGIN_LABEL_FROM_DAY: Final = 310
 # Where that label may sit, in points from the dot: right of it first, above
-# then below, then left of it, whichever first clears the other lines and the
-# legend
-_DOT_LABEL_OFFSETS: Final = ((5, 4), (5, -4), (-5, 4), (-5, -4))
+# then below, then left of it, then higher up for January, when every line is
+# bunched around the dot; whichever first clears the other lines and the legend
+_DOT_LABEL_OFFSETS: Final = (
+    *((5, 4), (5, -4), (-5, 4), (-5, -4)),
+    *((5, 12), (5, 20), (5, 28), (5, 36), (5, 44)),
+)
 
 
 @contextmanager
@@ -187,7 +206,7 @@ def create_figure(
     ylabel: str,
     *,
     xlabel: str = "",
-    size: tuple[float, float] = (10, 7),
+    size: tuple[float, float] = FIGURE_SIZE,
     grid_axis: Literal["both", "x", "y"] = "both",
 ) -> tuple[Figure, Axes]:
     """Creates a figure with the given title and axis labels, with whole-number,
@@ -220,13 +239,15 @@ def _finish(fig: Figure, caption: str) -> None:
             0.01,
             0.01,
             caption,
-            fontsize=7,
+            fontsize=SMALL_FONT_SIZE,
             color=SECONDARY_TEXT_COLOR,
             ha="left",
             va="bottom",
         )
-        # Room for the caption: its first line and margin, then each further line
-        fig.tight_layout(rect=(0, 0.03 + 0.018 * caption.count("\n"), 1, 1))
+        # Room for the caption's lines, plus a little space above them
+        lines = caption.count("\n") + 1.3
+        height = lines * SMALL_FONT_SIZE * 1.2 / (fig.get_figheight() * 72)
+        fig.tight_layout(rect=(0, 0.01 + height, 1, 1))
     else:
         fig.tight_layout()
 
@@ -253,10 +274,10 @@ def _show_no_data(ax: Axes) -> None:
 
 def _format_bar_total(total: float) -> str:
     """Formats a bar's total mass in kg compactly, e.g. "950", "5.8k", "91k",
-    "2.19M", so that it stays narrower than a bar however large it gets.
+    "2.2M", so that it stays narrower than a bar however large it gets.
 
     Each band's upper limit is where rounding would carry into the next, so
-    999,600 is "1.00M" rather than "1000k".
+    999,600 is "1.0M" rather than "1000k".
     """
     if total < 999.5:
         return f"{total:.0f}"
@@ -264,9 +285,7 @@ def _format_bar_total(total: float) -> str:
         return f"{total / 1e3:.1f}k"
     if total < 999_500:
         return f"{total / 1e3:.0f}k"
-    if total < 9_995_000:
-        return f"{total / 1e6:.2f}M"
-    if total < 99_950_000:
+    if total < 9_950_000:
         return f"{total / 1e6:.1f}M"
     return f"{total / 1e6:.0f}M"
 
@@ -352,7 +371,7 @@ def _plot_by_year(
             ha="center",
             va="bottom",
             color=SECONDARY_TEXT_COLOR,
-            fontsize=8,
+            fontsize=SMALL_FONT_SIZE,
         )
     # Room above the tallest bar for its total; with nothing but zeros (only
     # failures or unknown masses), a unit range keeps the axis starting at 0
@@ -373,6 +392,12 @@ def _plot_by_year(
     handles, labels = ax.get_legend_handles_labels()
     _add_legend(ax, handles[::-1], labels[::-1], title="Destination")
     _finish(fig, caption)
+    # Once there are too many bars for full-size totals, shrink them to fit
+    pitch = ax.bbox.width * 72 / fig.dpi / len(pivot_df.index)
+    for text in ax.texts:
+        text.set_fontsize(
+            min(SMALL_FONT_SIZE, pitch * _BAR_TOTAL_FILL / _BAR_TOTAL_EMS)
+        )
     return fig
 
 

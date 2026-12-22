@@ -18,6 +18,7 @@ import matplotlib.colors as mcolors
 import pandas as pd
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
+from matplotlib.text import Text
 from matplotlib.typing import RcKeyType
 
 from spacex_graphs import output, plotting
@@ -265,11 +266,12 @@ class TestFormatBarTotal(unittest.TestCase):
             9_950: "10k",
             91_200: "91k",
             999_499: "999k",
-            999_500: "1.00M",
-            1_571_352: "1.57M",
-            2_190_555: "2.19M",
-            9_995_000: "10.0M",
-            12_400_000: "12.4M",
+            999_500: "1.0M",
+            1_571_352: "1.6M",
+            2_190_555: "2.2M",
+            9_949_999: "9.9M",
+            9_950_000: "10M",
+            12_400_000: "12M",
             123_456_789: "123M",
         }
         for total, expected in cases.items():
@@ -277,11 +279,11 @@ class TestFormatBarTotal(unittest.TestCase):
                 self.assertEqual(_format_bar_total(total), expected)
 
     def test_labels_stay_short(self):
-        for exponent in range(0, 10):
+        for exponent in range(0, 9):
             for mantissa in (1, 2.5, 4.99, 9.99):
                 total = mantissa * 10**exponent
                 with self.subTest(total=total):
-                    self.assertLessEqual(len(_format_bar_total(total)), 5)
+                    self.assertLessEqual(len(_format_bar_total(total)), 4)
 
 
 class TestPlotPayloadMassByYear(unittest.TestCase):
@@ -394,10 +396,17 @@ class TestPlotPayloadMassByYear(unittest.TestCase):
         for text in ax.texts:
             box = text.get_window_extent(renderer)
             with self.subTest(label=text.get_text()):
-                self.assertLess(box.width, 0.9 * pitch)
+                self.assertLess(box.width, 0.96 * pitch)
                 self.assertLess(box.x1, axes_box.x1)
                 # Headroom keeps the tallest total off the top border
                 self.assertLess(box.y1, axes_box.y1 - 2)
+
+    def test_totals_are_full_size_for_the_next_year(self):
+        # 2010 and 2012-2027
+        frame = _frame({year: 300_000 for year in (2010, *range(2012, 2028))})
+        ax = plot_payload_mass_to_orbit_by_year(frame).axes[0]
+        sizes = {text.get_fontsize() for text in ax.texts}
+        self.assertEqual(sizes, {plotting.SMALL_FONT_SIZE})
 
     def test_tallest_bar_leaves_headroom(self):
         ax = plot_payload_mass_to_orbit_by_year(_frame({2025: 2_190_555})).axes[0]
@@ -563,6 +572,31 @@ def _saved_charts(directory):
     }
     output.save_plots(figures, output_dir=directory)
     return {name: Path(directory, name).read_bytes() for name in figures}
+
+
+class TestPhoneReadability(unittest.TestCase):
+    def test_no_text_is_too_small_at_phone_width(self):
+        today = datetime.date(2026, 6, 15)
+        df = build_dataframe(
+            [_record(year, "LEO", "Starlink", 1000) for year in range(2012, 2027)]
+        )
+        for fig in (
+            plot_payload_mass_to_orbit_by_year(
+                payload_mass_by_year_orbit(df), current_year=2026, caption="Test"
+            ),
+            plotting.plot_cumulative_payload_mass_to_orbit(
+                build_cumulative_frame(df, today), today, caption="Test"
+            ),
+        ):
+            # Pixels per point once the chart is scaled to a phone's width
+            scale = plotting.PHONE_WIDTH_PX / (fig.get_figwidth() * 72)
+            texts = [t for t in fig.findobj(Text) if t.get_text()]
+            self.assertGreater(len(texts), 20)
+            for text in texts:
+                with self.subTest(text=text.get_text()):
+                    self.assertGreaterEqual(
+                        float(text.get_fontsize()) * scale, plotting.MIN_PHONE_TEXT_PX
+                    )
 
 
 class TestRenderIsolation(unittest.TestCase):

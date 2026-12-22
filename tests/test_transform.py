@@ -329,7 +329,7 @@ class TestChartCaption(unittest.TestCase):
             (
                 [*older, *last, *latest, failed],
                 "7 successful launches with unknown or classified payload mass "
-                "count as 0 kg, including 2 of 5 in 2026 and 1 of 10 in 2025.",
+                "count as 0 kg,\nincluding 2 of 5 in 2026 and 1 of 10 in 2025.",
             ),
             ([*older, *last, *launches(2026, 3, 0)], "including 1 of 10 in 2025."),
             ([*older, *launches(2026, 3, 0)], "4 successful launches"),
