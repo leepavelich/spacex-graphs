@@ -42,4 +42,5 @@ Guidance for coding agents working in this repository. It covers only what the c
 
 - Use Conventional Commits, such as `fix(parsing): …` or `ci: …`. The scheduled workflow's own commits are `chore(outputs): update graphs by scheduler`.
 - To bring a PR branch up to date with `main`, rebase onto `main` and force-push with `--force-with-lease`. Don't merge `main` into the branch, including through `gh pr update-branch`'s default merge mode, so history stays linear.
+- A ruleset on `main` blocks force pushes and deletion. It doesn't require pull requests or status checks, because the scheduled workflow pushes its commits to `main` directly and would be rejected. The default workflow token is read-only, so a workflow that writes must ask for it under `permissions`, as `auto_update.yml` does.
 - When a change alters the graphs, attach before-and-after renders to the PR, and update the README if behavior or outputs change.
