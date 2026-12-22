@@ -43,6 +43,9 @@ jobs:
 
       - name: Test, Generate, and Publish Graphs
         shell: bash
+        # Shorter than the job's limit: a step that times out fails, so the last
+        # step reports it, but a job that times out is cancelled without a report
+        timeout-minutes: 12
         run: |
           run_container() {
             docker run --rm --user "$(id -u):$(id -g)" --read-only --tmpfs /tmp \
