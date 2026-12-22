@@ -71,7 +71,16 @@ class TestCodeVersion(unittest.TestCase):
                 ) as version,
             ):
                 before = cli.code_version()
-                for library in ("fonttools", "kiwisolver", "pillow", "soupsieve"):
+                for library in (
+                    "beautifulsoup4",
+                    "fonttools",
+                    "kiwisolver",
+                    "matplotlib",
+                    "numpy",
+                    "pandas",
+                    "pillow",
+                    "soupsieve",
+                ):
                     version.assert_any_call(library)
                 nested = root / "nested"
                 nested.mkdir()
@@ -621,6 +630,9 @@ class TestRunWiring(unittest.TestCase):
         self.assertTrue(
             descriptions[output.BY_YEAR_SVG].startswith("Stacked bar chart")
         )
+        # The current year isn't over, so it can't be the heaviest full year
+        self.assertNotIn("full year", descriptions[output.BY_YEAR_SVG])
+        self.assertIn("2026 so far", descriptions[output.BY_YEAR_SVG])
         self.assertTrue(descriptions[output.CUMULATIVE_SVG].startswith("Line chart"))
         for description in descriptions.values():
             # The summary comes first, then the caption

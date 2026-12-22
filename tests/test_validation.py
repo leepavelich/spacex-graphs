@@ -318,6 +318,20 @@ class TestCheckPublishedLaunches(unittest.TestCase):
             published,
         )
 
+    def test_same_named_launches_on_one_day_are_matched_by_count(self):
+        known = self.records[0]._replace(payload="Starlink")
+        unknown = known._replace(payload_mass=None)
+        published = [_published(known, 1), _published(known, 1)]
+        check_published_launches([known, known], published)
+        for records in ([known, unknown], [unknown, known]):
+            with (
+                self.subTest(records=[r.payload_mass for r in records]),
+                self.assertRaisesRegex(
+                    PublishedLaunchesLostError, "1 .* lost their mass"
+                ),
+            ):
+                check_published_launches(records, published)
+
     def test_renamed_payloads_fall_back_to_counting_known_masses(self):
         sat_a = _launch(2026, 5, 5, payload="Sat A")
         sat_b = sat_a._replace(

@@ -1013,6 +1013,16 @@ class TestTableGrid(unittest.TestCase):
             [["a", "b", "c", "z"], ["a", "d", "", "z"], ["a", "", "", "z"], ["f", "g"]],
         )
 
+    def test_short_row_sharing_a_launchs_date_cell_is_not_part_of_it(self):
+        # Reading the launch's later columns from it would raise IndexError
+        first = _cells_row(
+            ("4 June 2024 12:00", 'rowspan="2"'),
+            *("F9", "Pad", "Sat", "1 kg", "LEO", "NASA", "Success", "Landed"),
+        )
+        html = f'<table class="wikitable">{first}{_cells_row("Sat B", "2 kg")}</table>'
+        (record,) = parse_launch_page("falcon", html)
+        self.assertEqual((record.payload, record.payload_mass), ("Sat", 1))
+
     def test_span_running_past_the_last_row_is_harmless(self):
         html = '<table><tr><td rowspan="9">a</td><td>b</td></tr></table>'
         self.assertEqual(self._grid(html), [["a", "b"]])
