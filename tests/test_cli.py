@@ -17,7 +17,11 @@ import requests
 
 from spacex_graphs import cache, cli, output, parsing, plotting, validation
 from spacex_graphs.config import WIKIPEDIA_PAGES
-from spacex_graphs.errors import ImplausibleMassError, OutcomeIntegrityError
+from spacex_graphs.errors import (
+    ImplausibleMassError,
+    OrbitIntegrityError,
+    OutcomeIntegrityError,
+)
 from spacex_graphs.parsing import LaunchRecord
 from spacex_graphs.validation import PublishedLaunch
 
@@ -237,6 +241,19 @@ class TestLoadLaunchRecords(unittest.TestCase):
             self._load(
                 self._pages([r._replace(outcome="Cape Canaveral") for r in EVERY_YEAR])
             )
+
+    def test_swapped_orbit_column_is_fatal(self):
+        swapped = [r._replace(orbit="SpaceX") for r in EVERY_YEAR]
+        with self.assertRaises(OrbitIntegrityError):
+            self._load(self._pages(swapped))
+
+    def test_a_new_orbit_is_published_with_a_warning(self):
+        new = [r._replace(orbit="Cislunar") for r in EVERY_YEAR[:2]]
+        with self.assertLogs(cli.logger, "WARNING") as logs:
+            records = self._load(self._pages([*new, *EVERY_YEAR[2:]]))
+        self.assertIn(new[0], records)
+        self.assertIn("Counted 2 launches", logs.output[0])
+        self.assertTrue(logs.output[0].endswith("ORBIT_MAPPING: Cislunar"))
 
 
 class TestMain(unittest.TestCase):

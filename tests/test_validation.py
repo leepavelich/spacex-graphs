@@ -6,7 +6,11 @@ import unittest
 from pathlib import Path
 
 from spacex_graphs import errors, validation
-from spacex_graphs.errors import ImplausibleMassError, OutcomeIntegrityError
+from spacex_graphs.errors import (
+    ImplausibleMassError,
+    OrbitIntegrityError,
+    OutcomeIntegrityError,
+)
 from spacex_graphs.output import _unescape_formula, published_launches
 from spacex_graphs.parsing import LaunchRecord
 from spacex_graphs.validation import (
@@ -15,6 +19,7 @@ from spacex_graphs.validation import (
     NoRecentLaunchesError,
     PublishedLaunch,
     PublishedLaunchesLostError,
+    check_orbits,
     check_outcomes,
     check_pages_not_empty,
     check_payload_masses,
@@ -150,6 +155,14 @@ class TestOutcomeAndMassIntegrity(unittest.TestCase):
         check_outcomes([launch] * 19 + [unknown])
         with self.assertRaisesRegex(OutcomeIntegrityError, "1 of 19.*unrecognized"):
             check_outcomes([launch] * 18 + [unknown])
+
+    def test_only_a_few_unrecognized_orbits_are_tolerated(self):
+        check_orbits([])
+        check_orbits(["Cislunar"] * 5)
+        with self.assertRaisesRegex(
+            OrbitIntegrityError, "6 launch orbits are unrecognized: SpaceX; NASA "
+        ):
+            check_orbits(["SpaceX"] * 5 + ["NASA"])
 
     def test_vehicle_mass_limits_and_unknown_vehicle_fallback(self):
         for vehicle, ceiling in (
@@ -505,6 +518,7 @@ class TestPolicyValues(unittest.TestCase):
         self.assertEqual(config.MAX_DAYS_SINCE_LAUNCH, 30)
         self.assertEqual(config.STALE_CACHE_LIMIT, datetime.timedelta(days=3))
         self.assertEqual(config.REQUEST_TIMEOUT, 10)
+        self.assertEqual(config.MAX_UNRECOGNIZED_ORBITS, 5)
         self.assertEqual(config.MAX_UNRECOGNIZED_OUTCOME_FRACTION, 0.05)
         self.assertEqual(config.MAX_PUBLISHED_MASS_DROP_FRACTION, 0.5)
         self.assertEqual(config.MIN_PUBLISHED_MASS_DROP_KG, 1_000)
@@ -556,6 +570,7 @@ class TestErrorsModule(unittest.TestCase):
             "NoRecentLaunchesError",
             "PublishedLaunchesLostError",
             "ImplausibleMassError",
+            "OrbitIntegrityError",
             "OutcomeIntegrityError",
         ):
             with self.subTest(name=name):

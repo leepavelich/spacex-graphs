@@ -77,6 +77,11 @@ MIN_PUBLISHED_MASS_DROP_KG: Final = 1_000
 # Tolerate a handful of unfamiliar outcomes, but catch a swapped column.
 MAX_UNRECOGNIZED_OUTCOME_FRACTION: Final = 0.05
 
+# Launches whose orbit text matches nothing below count as "Other". Tolerate a few
+# new orbits, with a warning for each run, but catch a swapped or reworded column.
+# This is a count, not a fraction, so it stays as strict as the history grows.
+MAX_UNRECOGNIZED_ORBITS: Final = 5
+
 # The cumulative graph only shows years from this one onwards
 MIN_CUMULATIVE_YEAR: Final = 2017
 
@@ -128,17 +133,23 @@ ORBIT_MAPPING: Final[Mapping[str, OrbitCategory]] = MappingProxyType(
     {
         "Ballistic lunar transfer (BLT)": BLT,
         BLT: BLT,
+        "Classified": OTHER_ORBIT,
         "GEO": GTO_GEO,
         "GTO": GTO_GEO,
         "HEO for P/2 orbit": OTHER_ORBIT,
         HELIOCENTRIC: HELIOCENTRIC,
         "Heliocentric 0.99–1.67 AU (close to Mars transfer orbit)": HELIOCENTRIC,
+        "High Elliptical HEO": OTHER_ORBIT,
         "LEO": LEO_OTHER,
         "LEO (ISS)": LEO_OTHER,
         LEO_STARLINK: LEO_STARLINK,
         "LEO / MEO": OTHER_ORBIT,
         MEO: MEO,
+        "Molniya": OTHER_ORBIT,
+        "PO": LEO_OTHER,
+        "Polar": LEO_OTHER,
         "Polar LEO": LEO_OTHER,
+        "Polar orbit": LEO_OTHER,
         "Polar orbit LEO": LEO_OTHER,
         "Polar (Retrograde)": LEO_OTHER,  # Fram2: a crewed polar LEO flight
         "Retrograde LEO": LEO_OTHER,
@@ -146,8 +157,11 @@ ORBIT_MAPPING: Final[Mapping[str, OrbitCategory]] = MappingProxyType(
         SSO_STARLINK: SSO_STARLINK,
         "Sub-orbital": TRANSATMOSPHERIC,
         "Suborbital": TRANSATMOSPHERIC,
+        "Sun–Earth L1": OTHER_ORBIT,
         "Sun–Earth L1 insertion": OTHER_ORBIT,
+        "Sun–Earth L2": OTHER_ORBIT,
         "Sun–Earth L2 injection": OTHER_ORBIT,
+        "TLI": OTHER_ORBIT,
         TRANSATMOSPHERIC: TRANSATMOSPHERIC,
         "—": TRANSATMOSPHERIC,  # Starship test flights often have — for orbit
         # Starship flights that carried Starlink satellites (or simulators) on a

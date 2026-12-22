@@ -19,6 +19,7 @@ from spacex_graphs.transform import (
     cumulative_summary,
     launch_succeeded,
     payload_mass_by_year_orbit,
+    unrecognized_orbits,
 )
 
 
@@ -126,7 +127,7 @@ class TestOrbitCategories(unittest.TestCase):
     def test_fallbacks_are_known_categories(self):
         from spacex_graphs.config import ORBIT_CATEGORIES
 
-        for orbit in ("Elliptical LEO", "Elliptical LEO (Starlink)", "Molniya", ""):
+        for orbit in ("Elliptical LEO", "Elliptical LEO (Starlink)", "Cislunar", ""):
             with self.subTest(orbit=orbit):
                 self.assertIn(clean_orbit_category(orbit), ORBIT_CATEGORIES)
 
@@ -140,17 +141,23 @@ class TestOrbitCategories(unittest.TestCase):
 EXPECTED_ORBIT_MAPPING = {
     "Ballistic lunar transfer (BLT)": "BLT",
     "BLT": "BLT",
+    "Classified": "Other",
     "GEO": "GTO/GEO",
     "GTO": "GTO/GEO",
     "HEO for P/2 orbit": "Other",
     "Heliocentric": "Heliocentric",
     "Heliocentric 0.99–1.67 AU (close to Mars transfer orbit)": "Heliocentric",
+    "High Elliptical HEO": "Other",
     "LEO": "LEO (Other)",
     "LEO (ISS)": "LEO (Other)",
     "LEO (Starlink)": "LEO (Starlink)",
     "LEO / MEO": "Other",
     "MEO": "MEO",
+    "Molniya": "Other",
+    "PO": "LEO (Other)",
+    "Polar": "LEO (Other)",
     "Polar LEO": "LEO (Other)",
+    "Polar orbit": "LEO (Other)",
     "Polar orbit LEO": "LEO (Other)",
     "Polar (Retrograde)": "LEO (Other)",
     "Retrograde LEO": "LEO (Other)",
@@ -158,8 +165,11 @@ EXPECTED_ORBIT_MAPPING = {
     "SSO (Starlink)": "SSO (Starlink)",
     "Sub-orbital": "Transatmospheric",
     "Suborbital": "Transatmospheric",
+    "Sun–Earth L1": "Other",
     "Sun–Earth L1 insertion": "Other",
+    "Sun–Earth L2": "Other",
     "Sun–Earth L2 injection": "Other",
+    "TLI": "Other",
     "Transatmospheric": "Transatmospheric",
     "—": "Transatmospheric",
     "Suborbital (Starlink)": "Transatmospheric",
@@ -204,6 +214,14 @@ class TestOrbitMapping(unittest.TestCase):
 
 def _launch(when, mass, orbit="LEO", payload="Sat"):
     return LaunchRecord(when.year, orbit, payload, mass, when, "Falcon 9")
+
+
+class TestUnrecognizedOrbits(unittest.TestCase):
+    def test_lists_each_launch_that_no_category_recognizes(self):
+        when = datetime.datetime(2026, 5, 1)
+        orbits = ["LEO", "Cislunar", "Molniya", "inclined meo", "Cislunar", ""]
+        launches = [_launch(when, 1, orbit=orbit) for orbit in orbits]
+        self.assertEqual(unrecognized_orbits(launches), ["Cislunar", "Cislunar", ""])
 
 
 class TestBuildDataFrame(unittest.TestCase):
