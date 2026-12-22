@@ -42,89 +42,6 @@ EVERY_YEAR = [
 ]
 
 
-class TestCodeVersion(unittest.TestCase):
-    def test_is_stable_and_tracks_the_source(self):
-        baseline = cli.code_version()
-        self.assertEqual(cli.code_version(), baseline)
-        real_read = pathlib.Path.read_bytes
-        with mock.patch(
-            "pathlib.Path.read_bytes", lambda path: real_read(path) + b"# edited"
-        ):
-            self.assertNotEqual(cli.code_version(), baseline)
-
-    def test_tracks_library_versions(self):
-        baseline = cli.code_version()
-        with mock.patch("spacex_graphs.cli.metadata.version", return_value="99.0"):
-            self.assertNotEqual(cli.code_version(), baseline)
-
-    def test_fingerprints_nested_package_sources_and_transitive_rendering_libraries(
-        self,
-    ):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = pathlib.Path(tmp)
-            cli_file = root / "cli.py"
-            cli_file.touch()
-            with (
-                mock.patch.object(cli, "__file__", str(cli_file)),
-                mock.patch(
-                    "spacex_graphs.cli.metadata.version", return_value="1"
-                ) as version,
-            ):
-                before = cli.code_version()
-                for library in (
-                    "beautifulsoup4",
-                    "fonttools",
-                    "kiwisolver",
-                    "matplotlib",
-                    "numpy",
-                    "pandas",
-                    "pillow",
-                    "soupsieve",
-                ):
-                    version.assert_any_call(library)
-                nested = root / "nested"
-                nested.mkdir()
-                (nested / "example.py").write_text(
-                    "# new rendering code", encoding="utf-8"
-                )
-                self.assertNotEqual(cli.code_version(), before)
-
-    def test_tracks_the_python_version(self):
-        baseline = cli.code_version()
-        with mock.patch("sys.version_info", (3, 99, 0, "final", 0)):
-            self.assertNotEqual(cli.code_version(), baseline)
-
-    def test_fields_are_delimited_so_moved_bytes_change_the_fingerprint(self):
-        # Without delimiters, "ab" + "c" and "a" + "bc" would hash the same
-        with tempfile.TemporaryDirectory() as tmp:
-            root = pathlib.Path(tmp)
-            (root / "cli.py").write_bytes(b"")
-            fingerprints = set()
-            for name, content in (("a.py", b"x.py"), ("a.pyx.py", b"")):
-                for stale in root.glob("a*"):
-                    stale.unlink()
-                (root / name).write_bytes(content)
-                with (
-                    mock.patch.object(cli, "__file__", str(root / "cli.py")),
-                    mock.patch("spacex_graphs.cli.metadata.version", return_value="1"),
-                ):
-                    fingerprints.add(cli.code_version())
-            self.assertEqual(len(fingerprints), 2)
-
-    def test_help_explains_when_regeneration_is_skipped(self):
-        with (
-            mock.patch("sys.argv", ["graphs.py", "--help"]),
-            mock.patch("sys.stdout") as stdout,
-            self.assertRaises(SystemExit),
-        ):
-            cli.main()
-        text = " ".join(
-            "".join(call.args[0] for call in stdout.write.call_args_list).split()
-        )
-        self.assertIn("code fingerprint", text)
-        self.assertIn("every output file still exists", text)
-
-
 class TestFetchAndParse(unittest.TestCase):
     def test_fetches_the_page_url_and_parses_with_its_layout(self):
         page = WIKIPEDIA_PAGES[-1]
@@ -457,14 +374,6 @@ class TestRun(unittest.TestCase):
             cache_dir=self.cache_dir,
         )
 
-    def _changed(self):
-        return output.has_data_changed(
-            self.records,
-            TODAY,
-            cache_dir=self.cache_dir,
-            code_version=cli.code_version(),
-        )
-
     def _outputs(self):
         if not os.path.isdir(self.output_dir):
             return []
@@ -474,40 +383,20 @@ class TestRun(unittest.TestCase):
         existing_figures = plt.get_fignums()
         self._run()
         self.assertEqual(self._outputs(), OUTPUT_FILES)
-        self.assertFalse(self._changed())
         self.show.assert_not_called()
         self.assertEqual(plt.get_fignums(), existing_figures)
 
-    def test_unchanged_rerun_skips_regeneration(self):
+    def test_rerun_replaces_outdated_outputs_with_identical_bytes(self):
+        # Such as after "git restore" brings back older committed files
         self._run()
-        svg = os.path.join(self.output_dir, OUTPUT_FILES[0])
-        os.utime(svg, (0, 0))
+        paths = [os.path.join(self.output_dir, name) for name in OUTPUT_FILES]
+        before = [pathlib.Path(path).read_bytes() for path in paths]
+        svgs = [path for path in paths if path.endswith(".svg")]
+        self.assertEqual(len(svgs), 2)
+        for path in svgs:
+            pathlib.Path(path).write_text("outdated", encoding="utf-8")
         self._run()
-        self.assertEqual(os.path.getmtime(svg), 0)
-
-    def test_missing_output_regenerates_even_when_unchanged(self):
-        self._run()
-        os.remove(os.path.join(self.output_dir, OUTPUT_FILES[0]))
-        self._run()
-        self.assertEqual(self._outputs(), OUTPUT_FILES)
-
-    def test_new_launch_regenerates(self):
-        self._run()
-        svg = os.path.join(self.output_dir, OUTPUT_FILES[0])
-        os.utime(svg, (0, 0))
-        self.records.append(
-            LaunchRecord(2026, "LEO", "New", 1, datetime.datetime(2026, 3, 1), "F9")
-        )
-        self._run()
-        self.assertGreater(os.path.getmtime(svg), 0)
-
-    def test_code_change_regenerates_on_the_same_day(self):
-        self._run()
-        svg = os.path.join(self.output_dir, OUTPUT_FILES[0])
-        os.utime(svg, (0, 0))
-        with mock.patch.object(cli, "code_version", return_value="changed"):
-            self._run()
-        self.assertGreater(os.path.getmtime(svg), 0)
+        self.assertEqual([pathlib.Path(path).read_bytes() for path in paths], before)
 
     def test_display_mode_shows_and_writes_nothing(self):
         existing_figures = plt.get_fignums()
@@ -529,17 +418,6 @@ class TestRun(unittest.TestCase):
         )
         self.assertEqual(self._outputs(), [])
         self.assertFalse(os.path.exists(self.output_dir))
-
-    def test_failed_save_is_retried_rather_than_skipped(self):
-        existing_figures = plt.get_fignums()
-        with (
-            mock.patch.object(output, "save_launches_csv", side_effect=OSError),
-            self.assertRaises(OSError),
-        ):
-            self._run()
-        # The hash wasn't recorded, so the next run regenerates
-        self.assertTrue(self._changed())
-        self.assertEqual(plt.get_fignums(), existing_figures)
 
     def test_utc_now_is_computed_once_when_today_is_omitted(self):
         utc_noon = datetime.datetime.combine(TODAY, datetime.time(12), datetime.UTC)
@@ -617,10 +495,9 @@ class TestFixtureRoundTrip(unittest.TestCase):
                 ),
                 baseline,
             )
-            self.assertEqual(output.missing_outputs(output_dir), [])
-            with mock.patch.object(output, "save_plots") as save:
-                cli.run(True, today, cache_dir=cache_dir, output_dir=output_dir)
-            save.assert_not_called()
+            self.assertEqual(sorted(os.listdir(output_dir)), OUTPUT_FILES)
+            # The second run revalidates the cached pages and checks the baseline
+            cli.run(True, today, cache_dir=cache_dir, output_dir=output_dir)
             self.assertEqual(output.published_launches(output_dir), baseline)
 
 
@@ -695,12 +572,10 @@ class TestJobSummary(unittest.TestCase):
         ):
             summary = os.path.join(tmp, "summary.md")
             cli.run(True, TODAY, output_dir=tmp, cache_dir=tmp, summary_path=summary)
-            cli.run(True, TODAY, output_dir=tmp, cache_dir=tmp, summary_path=summary)
             with open(summary, encoding="utf-8") as f:
                 text = f.read()
         self.assertIn("Parsed 1 launches; the latest is from 2026-09-30.", text)
-        self.assertIn("Regenerated the graphs and CSV.", text)
-        self.assertIn("Nothing changed since the last run", text)
+        self.assertIn("Saved the graphs and CSV.", text)
 
     def test_no_summary_outside_github_actions(self):
         with mock.patch("builtins.open") as open_file:

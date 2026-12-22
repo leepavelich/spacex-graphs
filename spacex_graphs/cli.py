@@ -2,15 +2,12 @@
 
 import argparse
 import datetime
-import hashlib
 import logging
 import os
 import re
 import sys
 from collections.abc import Iterable
 from concurrent.futures import ThreadPoolExecutor
-from importlib import metadata
-from pathlib import Path
 
 import matplotlib
 from matplotlib.figure import Figure
@@ -45,43 +42,6 @@ def _fetch_and_parse(page: Page, cache_dir: str) -> list[LaunchRecord]:
         name=page.name,
     )
     return records
-
-
-# Libraries whose versions can change what the outputs look like
-_RENDERING_LIBRARIES = (
-    "beautifulsoup4",
-    "fonttools",
-    "kiwisolver",
-    "matplotlib",
-    "numpy",
-    "pandas",
-    "pillow",
-    "soupsieve",
-)
-
-
-def code_version() -> str:
-    """Fingerprints the code, Python, and libraries that produce the outputs.
-
-    It goes into the change-detection hash, so a code change, a Python
-    upgrade, or a dependency update regenerates the outputs on its next run
-    instead of waiting for the data or the date to change. Every field is
-    length-prefixed, so no two different inputs hash the same bytes.
-    """
-    digest = hashlib.sha256()
-
-    def field(data: bytes) -> None:
-        digest.update(f"{len(data)}:".encode())
-        digest.update(data)
-
-    field("python=={}.{}.{}".format(*sys.version_info[:3]).encode())
-    package = Path(__file__).parent
-    for source in sorted(package.rglob("*.py")):
-        field(source.relative_to(package).as_posix().encode())
-        field(source.read_bytes())
-    for library in _RENDERING_LIBRARIES:
-        field(f"{library}=={metadata.version(library)}".encode())
-    return digest.hexdigest()[:16]
 
 
 def load_launch_records(
@@ -173,30 +133,11 @@ def run(
     if today is None:
         today = datetime.datetime.now(datetime.UTC).date()
     records = load_launch_records(today, cache_dir=cache_dir, output_dir=output_dir)
-    version = code_version() if save_output else ""
     latest = max(record.launch_datetime for record in records)
     _summarize(
         summary_path,
         f"Parsed {len(records)} launches; the latest is from {latest:%Y-%m-%d}.",
     )
-
-    # When saving, skip regeneration if neither the data nor the date changed
-    # since the last successful run and every output still exists. Parsing is
-    # cheap, so this always parses rather than trusting HTTP 304s, which can't
-    # see a new day.
-    if (
-        save_output
-        and not output.missing_outputs(output_dir)
-        and not output.has_data_changed(
-            records, today, cache_dir=cache_dir, code_version=version
-        )
-    ):
-        logger.info("No changes detected in launch data - skipping graph regeneration")
-        _summarize(
-            summary_path,
-            "Nothing changed since the last run, so the outputs were kept.",
-        )
-        return
 
     df = transform.build_dataframe(records)
     caption = transform.chart_caption(df)
@@ -223,9 +164,8 @@ def run(
             },
         )
         output.save_launches_csv(df, output_dir=output_dir)
-        output.save_data_hash(records, today, cache_dir=cache_dir, code_version=version)
-        logger.info("Graphs updated successfully")
-        _summarize(summary_path, "Regenerated the graphs and CSV.")
+        logger.info("Graphs and CSV saved")
+        _summarize(summary_path, "Saved the graphs and CSV.")
     else:
         _show(figures.values())
 
@@ -294,11 +234,7 @@ def main() -> None:
         ),
         epilog=(
             f"Files are written to {OUTPUT_DIR}/ and downloaded pages cached in "
-            f"{CACHE_DIR}/, both relative to the current directory. With --output, "
-            "nothing is regenerated when the launch data, the date, and the "
-            "code fingerprint (the package source, Python, and rendering library "
-            "versions) are all unchanged since the last successful run and "
-            "every output file still exists."
+            f"{CACHE_DIR}/, both relative to the current directory."
         ),
     )
     parser.add_argument(
