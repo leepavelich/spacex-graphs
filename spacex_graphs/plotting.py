@@ -6,7 +6,7 @@ no GUI backend and leaves nothing to close afterwards.
 """
 
 import datetime
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Collection, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from types import MappingProxyType
 from typing import Final, Literal
@@ -171,6 +171,10 @@ _LINE_WIDTH = 1.5
 _CURRENT_YEAR_LINE_WIDTH = 2.2
 _OLDER_YEARS_LINE_WIDTH = 1.0
 
+# The height in points of the tick across a cumulative line at each launch whose
+# mass isn't reported: tall enough to show behind the current year's dot
+_UNREPORTED_TICK = 11
+
 # Days of padding either side of the cumulative chart's year
 _DAY_PADDING = 6
 
@@ -294,17 +298,22 @@ def plot_payload_mass_to_orbit_by_year(
     payload_mass_by_year_orbit: YearOrbitFrame,
     *,
     current_year: int | None = None,
+    incomplete_years: Collection[int] = (),
     caption: str = "",
 ) -> Figure:
     """Plots launched payload mass by year and destination as a stacked bar chart.
 
     Includes suborbital (Transatmospheric) payloads, which is why the title
     says "launched" rather than "to orbit". The current_year's bar is
-    labelled "YTD", so a partial year doesn't read as a decline.
+    labelled "YTD", so a partial year doesn't read as a decline. The
+    incomplete_years, whose totals lack many launches' masses, get an asterisk.
     """
     with chart_style():
         return _plot_by_year(
-            payload_mass_by_year_orbit, current_year=current_year, caption=caption
+            payload_mass_by_year_orbit,
+            current_year=current_year,
+            incomplete_years=incomplete_years,
+            caption=caption,
         )
 
 
@@ -312,6 +321,7 @@ def _plot_by_year(
     payload_mass_by_year_orbit: YearOrbitFrame,
     *,
     current_year: int | None,
+    incomplete_years: Collection[int],
     caption: str,
 ) -> Figure:
     # Horizontal gridlines only, behind the bars, to help read their heights;
@@ -381,7 +391,8 @@ def _plot_by_year(
     ax.set_xticks(
         range(len(pivot_df.index)),
         [
-            f"{year} YTD" if year == current_year else str(year)
+            f"{year}{' YTD' if year == current_year else ''}"
+            f"{'*' if year in incomplete_years else ''}"
             for year in pivot_df.index
         ],
         rotation=45,
@@ -408,7 +419,8 @@ def plot_cumulative_payload_mass_to_orbit(
 
     Expects the frame from transform.build_cumulative_frame, whose days are on
     one shared leap-year calendar, so every year's lines and the month ticks
-    line up date for date. The current year's line is drawn thicker, with a
+    line up date for date. A tick crosses the line at each launch whose mass
+    isn't reported. The current year's line is drawn thicker, with a
     dot where it ends today, and each highlighted year is labelled at its
     line's end in the right margin, except the current year's while it is
     still early in the year (before MARGIN_LABEL_FROM_DAY), which sits
@@ -465,6 +477,19 @@ def _plot_cumulative(
             color=color,
             linewidth=linewidth,
         )
+        unreported = points[points[Col.MASS_UNREPORTED]]
+        if not unreported.empty:
+            # Shows a flat stretch that is missing data, not missing launches.
+            # Not ax.plot, so that ax.lines holds only the years' lines
+            ax.scatter(
+                unreported[Col.DAY_OF_YEAR],
+                unreported[Col.CUMULATIVE_MASS],
+                s=_UNREPORTED_TICK**2,
+                marker="|",
+                color=color,
+                linewidth=1.2,
+                label="_nolegend_",
+            )
         if year in year_color_map:
             line_ends.append((label, points[Col.CUMULATIVE_MASS].iloc[-1], color))
         if year == today.year:

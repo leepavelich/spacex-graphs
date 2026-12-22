@@ -141,16 +141,22 @@ def run(
 
     df = transform.build_dataframe(records)
     caption = transform.chart_caption(df)
+    incomplete_years = transform.years_missing_mass(df)
     by_year = transform.payload_mass_by_year_orbit(df)
     cumulative = transform.build_cumulative_frame(df, today)
     # Each graph, keyed by the SVG file it is saved to. They are plain Figure
     # objects that pyplot never sees, so there is nothing to close afterwards.
     figures = {
         output.BY_YEAR_SVG: plotting.plot_payload_mass_to_orbit_by_year(
-            by_year, current_year=today.year, caption=caption
+            by_year,
+            current_year=today.year,
+            incomplete_years=incomplete_years,
+            caption=transform.by_year_caption(caption, incomplete_years),
         ),
         output.CUMULATIVE_SVG: plotting.plot_cumulative_payload_mass_to_orbit(
-            cumulative, today, caption=caption
+            cumulative,
+            today,
+            caption=transform.cumulative_caption(caption, cumulative),
         ),
     }
 
@@ -159,7 +165,9 @@ def run(
             figures,
             output_dir=output_dir,
             descriptions={
-                output.BY_YEAR_SVG: transform.by_year_summary(by_year, today.year),
+                output.BY_YEAR_SVG: transform.by_year_summary(
+                    by_year, today.year, incomplete_years
+                ),
                 output.CUMULATIVE_SVG: transform.cumulative_summary(cumulative, today),
             },
         )
