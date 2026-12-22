@@ -220,17 +220,22 @@ def check_year_coverage(records: Iterable[LaunchRecord], today: datetime.date) -
 
 
 def check_recent_launch(records: Iterable[LaunchRecord], today: datetime.date) -> None:
-    """Fails when the newest launch is more than MAX_DAYS_SINCE_LAUNCH old.
+    """Fails when the newest Falcon launch is over MAX_DAYS_SINCE_LAUNCH old.
 
-    If new launches stop parsing (say, the current table's layout changes),
+    If new launches disappear (say, onto a page not in WIKIPEDIA_PAGES),
     nothing is lost from the published data, so only this check notices.
+    Starship launches don't count: they are on a page of their own, so a
+    recent one would hide the gap, and too far apart to have a limit.
     """
-    latest = max((record.launch_datetime.date() for record in records), default=None)
+    latest = max(
+        (r.launch_datetime.date() for r in records if r.vehicle.startswith("Falcon")),
+        default=None,
+    )
     if latest is None:
-        raise NoRecentLaunchesError("no launches found")
+        raise NoRecentLaunchesError("no Falcon launches found")
     if (today - latest).days > MAX_DAYS_SINCE_LAUNCH:
         raise NoRecentLaunchesError(
-            f"the newest launch found is from {latest.isoformat()}, more than "
+            f"the newest Falcon launch found is from {latest.isoformat()}, more than "
             f"{MAX_DAYS_SINCE_LAUNCH} days ago (have new launches stopped parsing?)"
         )
 

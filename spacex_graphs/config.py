@@ -57,8 +57,8 @@ STALE_CACHE_LIMIT: Final = datetime.timedelta(days=3)
 # likely because Wikipedia split a year out of the current list into its own page.
 FIRST_CONTINUOUS_YEAR: Final = 2012
 
-# The newest parsed launch must be at most this old. SpaceX hasn't gone more
-# than 18 days between launches since 2022, so a longer gap almost always
+# The newest parsed Falcon launch must be at most this old. Falcon hasn't gone
+# more than 18 days between launches since 2022, so a longer gap almost always
 # means new launches have stopped parsing; if SpaceX really has paused for
 # this long, raise the limit until launches resume.
 MAX_DAYS_SINCE_LAUNCH: Final = 30

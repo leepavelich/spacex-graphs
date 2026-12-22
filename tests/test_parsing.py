@@ -10,6 +10,7 @@ from unittest import mock
 from bs4 import BeautifulSoup
 
 from spacex_graphs.config import TableLayout
+from spacex_graphs.errors import UnparsedLaunchError
 from spacex_graphs.parsing import (
     _cell_text,
     _table_grid,
@@ -209,13 +210,28 @@ class TestParseStarshipRow(unittest.TestCase):
         html = _starship_table("<tr><td>September 2026</td><td>Block 3</td></tr>")
         self.assertEqual(parse_launch_page("starship", html), [])
 
-    def test_full_width_row_with_invalid_date_is_skipped(self):
+    def test_full_width_row_with_invalid_date_is_an_error(self):
         html = _starship_table(
             _starship_row(
                 "February 29, 2025", "Block 2 S35", "Sat", "1 kg", "LEO", "Success"
             )
         )
-        self.assertEqual(parse_launch_page("starship", html), [])
+        with self.assertRaisesRegex(UnparsedLaunchError, "'February 29, 2025'"):
+            parse_launch_page("starship", html)
+
+    def test_launch_with_an_extra_column_is_an_error(self):
+        row = _starship_row(
+            "November 13, 2026", "Block 3 S45", "Sat", "1 kg", "LEO", "Success"
+        )
+        html = _starship_table(row.replace("</tr>", "<td>New column</td></tr>"))
+        with self.assertRaisesRegex(UnparsedLaunchError, "has 12 columns"):
+            parse_launch_page("starship", html)
+
+    def test_planned_launches_are_not_errors(self):
+        for date in ("January 2027", "December 21, 2026 21:00:00", "31 June 2027"):
+            with self.subTest(date=date):
+                html = _starship_table(f"<tr><td>{date}</td>{'<td>x</td>' * 6}</tr>")
+                self.assertEqual(parse_launch_page("starship", html), [])
 
 
 class TestParseFalconPage(unittest.TestCase):
@@ -286,12 +302,32 @@ class TestParseFalconPage(unittest.TestCase):
         )
         self.assertEqual(len(records), 1)
 
-    def test_invalid_date_row_is_skipped_not_fatal(self):
-        records = self._parse(
-            _falcon_row("31 February 2026", "F9", "Bad", "1 kg", "LEO", "Success"),
-            _falcon_row("1 March 2026", "F9", "Good", "2 kg", "LEO", "Success"),
-        )
-        self.assertEqual([r.payload for r in records], ["Good"])
+    def test_a_launch_that_cannot_be_parsed_is_an_error(self):
+        good = _falcon_row("1 March 2026", "F9", "Good", "2 kg", "LEO", "Success")
+        for date in (
+            "31 February 2026",
+            "December 19th, 2026",
+            "1–3 May 2026",
+            "2026 December 19",
+            "2026-12-19 11:18",
+        ):
+            bad = _falcon_row(date, "F9", "Bad", "1 kg", "LEO", "Success")
+            with self.subTest(date=date), self.assertRaises(UnparsedLaunchError):
+                self._parse(good, bad)
+
+    def test_flight_number_in_a_data_cell_is_an_error(self):
+        # It shifts the date into the second column
+        good = _falcon_row("1 March 2026", "F9", "Good", "2 kg", "LEO", "Success")
+        shifted = good.replace("<tr>", "<tr><td>714</td>")
+        with self.assertRaisesRegex(UnparsedLaunchError, "'1 March 2026'.* 10 columns"):
+            self._parse(good, shifted)
+
+    def test_wide_rows_without_a_date_are_not_launches(self):
+        good = _falcon_row("1 March 2026", "F9", "Good", "2 kg", "LEO", "Success")
+        for text in ("Total", "2026", "March", "Block 5"):
+            with self.subTest(text=text):
+                other = _falcon_row(text, "F9", "x", "x", "x", "x")
+                self.assertEqual(len(self._parse(good, other)), 1)
 
 
 class TestCellText(unittest.TestCase):
@@ -786,9 +822,10 @@ class TestTableStructure(unittest.TestCase):
         self.assertIsNone(record.payload_mass)
         self.assertEqual(record.outcome, "Success")
 
-    def test_ten_column_falcon_rows_are_skipped(self):
+    def test_ten_column_falcon_rows_are_an_error(self):
         row = _cells_row("4 June 2010", *["x"] * 9)
-        self.assertEqual(parse_launch_page("falcon", _starship_table(row)), [])
+        with self.assertRaisesRegex(UnparsedLaunchError, "has 10 columns"):
+            parse_launch_page("falcon", _starship_table(row))
 
     def test_unknown_layout_is_rejected(self):
         with self.assertRaises(AssertionError):
