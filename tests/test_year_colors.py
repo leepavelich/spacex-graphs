@@ -429,8 +429,9 @@ class TestCumulativeLayoutStress(unittest.TestCase):
             _projected_records(2017, self.TODAY, _starship_era),
             self.TODAY,
             caption="Data: Wikipedia contributors, CC BY-SA 4.0, launches through "
-            "24 November 2030. 123 successful launches with unknown or classified "
-            "payload mass count as 0 kg.",
+            "24 November 2030.\n1,123 successful launches with unknown or classified "
+            "payload mass count as 0 kg, including 128 of 1,139 in 2030 and 115 of "
+            "1,167 in 2029.",
         )
         self.fig.draw_without_rendering()
         self.ax = self.fig.axes[0]
@@ -488,6 +489,13 @@ class TestCumulativeLayoutStress(unittest.TestCase):
                 self.assertLessEqual(box.x1, figure_box.x1)
                 self.assertGreaterEqual(box.y0, figure_box.y0)
                 self.assertLessEqual(box.y1, figure_box.y1)
+
+    def test_caption_is_clear_of_the_axis_labels(self):
+        (caption,) = self.fig.texts
+        top = Text.get_window_extent(caption).y1
+        for label in self.ax.get_xticklabels():
+            with self.subTest(label=label.get_text()):
+                self.assertLess(top, Text.get_window_extent(label).y0)
 
     def test_y_ticks_stay_readable_at_tens_of_millions(self):
         labels = [label.get_text() for label in self.ax.get_yticklabels()]

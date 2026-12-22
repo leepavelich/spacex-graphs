@@ -4,6 +4,8 @@ This project contains a Python script that fetches data about SpaceX launches fr
 
 The scraper reads Wikipedia's year-specific Falcon launch archives as well as the current Falcon and Starship launch pages. The graphs and CSV are derived from those pages, written by Wikipedia contributors and licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
+Wikipedia gives no payload mass for some launches, mostly classified ones, and the graphs count those as 0 kg. Treat each total as a lower bound, and compare years with care: some years have more unknown masses than others. The caption under each chart gives the number for the latest two years.
+
 ## Payload Mass Launched by Year and Destination
 
 ![Payload Mass Launched by Year and Destination](outputs/payload_mass_to_orbit_by_year.svg)

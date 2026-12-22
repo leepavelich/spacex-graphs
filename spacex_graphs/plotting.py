@@ -225,7 +225,8 @@ def _finish(fig: Figure, caption: str) -> None:
             ha="left",
             va="bottom",
         )
-        fig.tight_layout(rect=(0, 0.03, 1, 1))
+        # Room for the caption: its first line and margin, then each further line
+        fig.tight_layout(rect=(0, 0.03 + 0.018 * caption.count("\n"), 1, 1))
     else:
         fig.tight_layout()
 
