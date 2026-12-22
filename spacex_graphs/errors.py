@@ -34,6 +34,10 @@ class OutcomeIntegrityError(DataError):
     """Launch outcomes don't look like the values expected from Wikipedia."""
 
 
+class OrbitIntegrityError(DataError):
+    """Launch orbits don't look like the values expected from Wikipedia."""
+
+
 class PublishedLaunchesLostError(DataError):
     """Published launches or masses went missing or materially regressed."""
 

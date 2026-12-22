@@ -123,6 +123,15 @@ def load_launch_records(
     validation.check_year_coverage(records, today)
     validation.check_payload_masses(records)
     validation.check_outcomes(records)
+    unrecognized = transform.unrecognized_orbits(records)
+    validation.check_orbits(unrecognized)
+    if unrecognized:
+        logger.warning(
+            'Counted %d launches as "Other" because their orbits are not in '
+            "ORBIT_MAPPING: %s",
+            len(unrecognized),
+            "; ".join(dict.fromkeys(unrecognized)),
+        )
     validation.check_published_launches(records, output.published_launches(output_dir))
     return records
 

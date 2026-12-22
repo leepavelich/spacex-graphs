@@ -2,7 +2,7 @@
 
 import datetime
 import re
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from types import MappingProxyType
 from typing import Final, NewType
 
@@ -88,8 +88,8 @@ def _starlink_category(category: OrbitCategory) -> OrbitCategory:
     return category
 
 
-def clean_orbit_category(orbit: str) -> OrbitCategory:
-    """Maps raw orbit text, without footnotes, to a configured category."""
+def _known_category(orbit: str) -> OrbitCategory | None:
+    """The category for raw orbit text, or None if nothing recognizes it."""
     cleaned = " ".join(FOOTNOTE.sub("", orbit).casefold().split())
     known = _CASEFOLDED_ORBITS.get(cleaned)
     if known is not None:
@@ -97,7 +97,17 @@ def clean_orbit_category(orbit: str) -> OrbitCategory:
     for pattern, category in _ORBIT_PATTERNS:
         if pattern.search(cleaned):
             return _starlink_category(category) if "(starlink)" in cleaned else category
-    return OTHER_ORBIT
+    return None
+
+
+def clean_orbit_category(orbit: str) -> OrbitCategory:
+    """Maps raw orbit text, without footnotes, to a configured category."""
+    return _known_category(orbit) or OTHER_ORBIT
+
+
+def unrecognized_orbits(records: Iterable[LaunchRecord]) -> list[str]:
+    """The orbit text of each launch that is "Other" only for want of a match."""
+    return [r.orbit for r in records if _known_category(r.orbit) is None]
 
 
 def categorize_starlink(payload: str, orbit: str) -> OrbitCategory:

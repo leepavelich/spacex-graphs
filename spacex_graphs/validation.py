@@ -13,6 +13,7 @@ from spacex_graphs.config import (
     MAX_DAYS_SINCE_LAUNCH,
     MAX_PAYLOAD_MASS_KG,
     MAX_PUBLISHED_MASS_DROP_FRACTION,
+    MAX_UNRECOGNIZED_ORBITS,
     MAX_UNRECOGNIZED_OUTCOME_FRACTION,
     MIN_PUBLISHED_MASS_DROP_KG,
 )
@@ -23,6 +24,7 @@ from spacex_graphs.errors import EmptyPageError as EmptyPageError
 from spacex_graphs.errors import ImplausibleMassError as ImplausibleMassError
 from spacex_graphs.errors import MissingYearsError as MissingYearsError
 from spacex_graphs.errors import NoRecentLaunchesError as NoRecentLaunchesError
+from spacex_graphs.errors import OrbitIntegrityError as OrbitIntegrityError
 from spacex_graphs.errors import OutcomeIntegrityError as OutcomeIntegrityError
 from spacex_graphs.errors import (
     PublishedLaunchesLostError as PublishedLaunchesLostError,
@@ -159,6 +161,19 @@ def check_outcomes(records: Iterable[LaunchRecord]) -> None:
         raise OutcomeIntegrityError(
             f"{unknown} of {total} launch outcomes are unrecognized "
             "(has the Wikipedia outcome column changed?)"
+        )
+
+
+def check_orbits(unrecognized: Sequence[str]) -> None:
+    """Fails if too many launches have orbit text that no category recognizes.
+
+    unrecognized has one entry per such launch: see transform.unrecognized_orbits.
+    """
+    if len(unrecognized) > MAX_UNRECOGNIZED_ORBITS:
+        raise OrbitIntegrityError(
+            f"{len(unrecognized)} launch orbits are unrecognized: "
+            + _summarize(list(dict.fromkeys(unrecognized)))
+            + " (has the Wikipedia orbit column changed?)"
         )
 
 
