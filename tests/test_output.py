@@ -658,7 +658,6 @@ class TestFilePermissions(unittest.TestCase):
                     path.chmod(0o600)
                 output.save_plots({output.BY_YEAR_SVG: _figure()}, output_dir=directory)
                 output.save_launches_csv(df, output_dir=directory)
-                output.save_data_hash([], _TODAY, cache_dir=directory)
                 modes = {
                     path.name: path.stat().st_mode & 0o777
                     for path in Path(directory).iterdir()
@@ -670,7 +669,6 @@ class TestFilePermissions(unittest.TestCase):
             {
                 output.BY_YEAR_SVG: 0o644,
                 output.LAUNCHES_CSV: 0o644,
-                "data_hash.txt": 0o644,
             },
         )
 
@@ -685,16 +683,6 @@ class TestEscapeFormula(unittest.TestCase):
         for text in ("Starlink", "SES-8", "1+1", "a=b"):
             with self.subTest(text=text):
                 self.assertEqual(output._escape_formula(text), text)
-
-
-class TestMissingOutputs(unittest.TestCase):
-    def test_a_missing_csv_counts_as_a_missing_output(self):
-        with tempfile.TemporaryDirectory() as directory:
-            for name in output.OUTPUT_FILES:
-                open(os.path.join(directory, name), "w").close()
-            self.assertEqual(output.missing_outputs(directory), [])
-            os.remove(os.path.join(directory, output.LAUNCHES_CSV))
-            self.assertEqual(output.missing_outputs(directory), [output.LAUNCHES_CSV])
 
 
 if __name__ == "__main__":

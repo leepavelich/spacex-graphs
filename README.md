@@ -62,7 +62,7 @@ With `--output`, the script writes three files to `outputs/`:
 
 Both generated SVGs set `role="img"` and use `aria-labelledby` to point to a `<title>` and a `<desc>` for screen readers. They switch to a dark palette automatically when the viewer matches `prefers-color-scheme: dark`. The cumulative chart labels highlighted years directly and uses a shared 366-day leap-year x-axis so the same calendar dates line up in leap and common years.
 
-Downloaded pages are cached in `.cache/`. The script asks Wikipedia for updates without re-downloading unchanged pages. It skips regeneration only if every output file still exists and the launch data, UTC date, and `code_version()` fingerprint of the source code and rendering libraries all match the last successful run.
+Downloaded pages are cached in `.cache/`. The script asks Wikipedia for updates without re-downloading unchanged pages. Every run with `--output` writes all three files again. The same launch data, UTC date, code, and libraries give byte-identical files, so Git shows a change only when there is one.
 
 The run exits with code 1 and does not publish when any of these checks fails.
 
@@ -93,7 +93,7 @@ Open the failed run linked in the `scheduled-graph-update` issue and read its an
 
 - `config.py` — Wikipedia URLs, HTTP settings, orbit-category mapping
 - `errors.py` — shared error type for data that cannot be published
-- `cache.py` — HTTP caching (ETag/Last-Modified) and change detection
+- `cache.py` — HTTP caching (ETag/Last-Modified)
 - `parsing.py` — parses launch records from Wikipedia's HTML tables
 - `validation.py` — checks the parsed launches are complete enough to publish
 - `transform.py` — orbit categorization and DataFrame preparation

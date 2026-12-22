@@ -1,13 +1,11 @@
-"""Reads the published baseline and writes launch artifacts and change state."""
+"""Reads the published baseline and writes the charts and CSV."""
 
 import csv
 import datetime
-import hashlib
 import io
-import json
 import logging
 import os
-from collections.abc import Iterable, Mapping
+from collections.abc import Mapping
 from types import MappingProxyType
 from typing import Final
 from xml.sax.saxutils import escape
@@ -19,7 +17,6 @@ from matplotlib.figure import Figure
 from spacex_graphs import plotting
 from spacex_graphs.cache import atomic_writer
 from spacex_graphs.errors import PublishedCsvError
-from spacex_graphs.parsing import LaunchRecord
 from spacex_graphs.transform import Col, LaunchFrame
 from spacex_graphs.validation import PublishedLaunch
 
@@ -117,12 +114,11 @@ def _save_svg(fig: Figure, path: str, description: str) -> None:
         f.write(svg)
 
 
+# The README embeds the SVGs and the scheduled workflow commits these files
+# by name, so they must stay stable
 BY_YEAR_SVG = "payload_mass_to_orbit_by_year.svg"
 CUMULATIVE_SVG = "cumulative_payload_mass_to_orbit.svg"
 LAUNCHES_CSV = "spacex_launches.csv"
-# The README embeds the SVGs and the scheduled workflow commits these files
-# by name, so they must stay stable
-OUTPUT_FILES = (BY_YEAR_SVG, CUMULATIVE_SVG, LAUNCHES_CSV)
 
 _CSV_DATE = "Date"
 _CSV_VEHICLE = Col.VEHICLE
@@ -140,15 +136,6 @@ _BASELINE_COLUMNS = frozenset(
         _CSV_COUNTED_MASS,
     }
 )
-
-
-def missing_outputs(output_dir: str) -> list[str]:
-    """Lists the output files that don't exist yet."""
-    return [
-        name
-        for name in OUTPUT_FILES
-        if not os.path.exists(os.path.join(output_dir, name))
-    ]
 
 
 def save_plots(
@@ -283,46 +270,3 @@ def save_launches_csv(df: LaunchFrame, *, output_dir: str) -> None:
     with atomic_writer(csv_path) as f:
         csv_df.to_csv(f, index=False, encoding="utf-8", lineterminator="\n")
     logger.info("Launch data saved to %s", csv_path)
-
-
-def _hash_file_path(cache_dir: str) -> str:
-    return os.path.join(cache_dir, "data_hash.txt")
-
-
-def compute_data_hash(
-    records: Iterable[LaunchRecord], today: datetime.date, code_version: str = ""
-) -> str:
-    """Hashes the launches, date, and rendering code, regardless of record order."""
-    # The current-year line extends to today even when the data is unchanged.
-    # Sort serialized records, since a mass of None isn't comparable to an int.
-    data = json.dumps(sorted(json.dumps(record, default=str) for record in records))
-    combined = f"{today.isoformat()}:{code_version}:{data}"
-    return hashlib.sha256(combined.encode()).hexdigest()
-
-
-def has_data_changed(
-    records: Iterable[LaunchRecord],
-    today: datetime.date,
-    *,
-    cache_dir: str,
-    code_version: str = "",
-) -> bool:
-    """Checks for changes since the last successful save without updating the hash."""
-    try:
-        with open(_hash_file_path(cache_dir), encoding="utf-8") as f:
-            old_hash = f.read().strip()
-    except FileNotFoundError:
-        return True
-    return old_hash != compute_data_hash(records, today, code_version)
-
-
-def save_data_hash(
-    records: Iterable[LaunchRecord],
-    today: datetime.date,
-    *,
-    cache_dir: str,
-    code_version: str = "",
-) -> None:
-    """Records the data hash only after outputs were generated successfully."""
-    with atomic_writer(_hash_file_path(cache_dir)) as f:
-        f.write(compute_data_hash(records, today, code_version).encode())

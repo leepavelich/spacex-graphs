@@ -123,7 +123,6 @@ jobs:
             # Drop only this runner's unpublished render and regenerate on the
             # new tip, so changed code or a new CSV baseline is respected.
             git reset --hard "$tip"
-            rm -f .cache/data_hash.txt
             build_and_test
             needs_render=true
           done
