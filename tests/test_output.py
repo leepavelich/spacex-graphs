@@ -288,6 +288,33 @@ class TestAccessibleSvg(unittest.TestCase):
                 )
         self.assertIn(plotting.DARK_BACKGROUND_COLOR, rules[backgrounds])
 
+    def test_neutral_colors_beat_the_inline_styles(self):
+        # matplotlib writes the light colors inline, so without !important the
+        # background would stay white under the light text of the dark theme
+        neutral = {
+            ", ".join(selectors): declarations
+            for selectors, declarations in _dark_mode_rules()
+            if not any(
+                light in selector
+                for light in plotting.DARK_MODE_DATA_COLORS
+                for selector in selectors
+            )
+        }
+        self.assertEqual(
+            neutral,
+            {
+                "#sg-fig-bg > path, #sg-axes-bg > path": "fill: #0d1117 !important",
+                "#sg-legend-bg > path": "fill: #161b22 !important; "
+                "stroke: #30363d !important",
+                # Text has no inline color to beat
+                'g[id^="text_"]': "fill: #e6edf3",
+                '[style*="fill: #595959"]': "fill: #9ca3af !important",
+                '[style*="stroke: #000000"]': "stroke: #9ca3af !important",
+                '[style*="stroke: #b0b0b0"]': "stroke: #30363d !important",
+                '[style*="stroke: #ffffff"]': "stroke: #0d1117 !important",
+            },
+        )
+
     def test_every_neutral_rule_matches_an_element(self):
         # Catches a matplotlib upgrade that changes how the SVG names or
         # styles the elements; the rules for replaced data colors are checked
@@ -600,6 +627,14 @@ class TestPublishedLaunches(unittest.TestCase):
                     ),
                 ],
             )
+
+    def test_a_published_mass_of_zero_is_not_unknown(self):
+        when = datetime.datetime(2025, 1, 1)
+        df = build_dataframe([LaunchRecord(2025, "LEO", "A", 0, when, "F9")])
+        with tempfile.TemporaryDirectory() as directory:
+            output.save_launches_csv(df, output_dir=directory)
+            (launch,) = output.published_launches(directory)
+        self.assertEqual(launch.mass, 0)
 
     def test_formula_escapes_round_trip_without_stripping_literal_apostrophes(self):
         payloads = ["=1+1", "'=1+1", "''=1+1", "'Voyager", "\rno", "\nno", "@SUM(A1)"]

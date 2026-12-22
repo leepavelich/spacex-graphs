@@ -595,6 +595,9 @@ class TestPolicyValues(unittest.TestCase):
         self.assertEqual(config.MAX_DAYS_SINCE_LAUNCH, 30)
         self.assertEqual(config.STALE_CACHE_LIMIT, datetime.timedelta(days=3))
         self.assertEqual(config.REQUEST_TIMEOUT, 10)
+        self.assertEqual(config.MAX_FETCH_WORKERS, 5)
+        # The largest page is about 3 MB
+        self.assertEqual(config.MAX_RESPONSE_BYTES, 20 * 1024 * 1024)
         self.assertEqual(config.MAX_UNRECOGNIZED_ORBITS, 5)
         self.assertEqual(config.MAX_UNRECOGNIZED_OUTCOMES, 2)
         self.assertEqual(config.MAX_PUBLISHED_CATEGORY_CHANGES, 5)

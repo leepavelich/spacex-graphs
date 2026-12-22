@@ -444,6 +444,14 @@ class TestFetchWithCache(unittest.TestCase):
 
 
 class TestAtomicWriter(unittest.TestCase):
+    def test_the_temporary_file_is_beside_the_destination(self):
+        # Replacing across file systems fails, such as from a container's /tmp
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "page")
+            with cache.atomic_writer(path) as f:
+                self.assertEqual(os.path.dirname(f.name), directory)
+            self.assertEqual(os.listdir(directory), ["page"])
+
     def test_files_get_the_mode_whatever_the_umask(self):
         previous = os.umask(0o077)
         try:

@@ -438,6 +438,20 @@ class TestSummaries(unittest.TestCase):
             "2026 reached 3,000,000 kg by 3 October.",
         )
 
+    def test_summaries_pick_the_peak_year_and_the_latest_three(self):
+        masses = {2022: 5, 2023: 9, 2024: 7, 2025: 6, 2026: 8}
+        df = build_dataframe(
+            [_launch(datetime.datetime(year, 5, 1), kg) for year, kg in masses.items()]
+        )
+        self.assertIn(
+            "The heaviest full year is 2023, with 9 kg.",
+            by_year_summary(payload_mass_by_year_orbit(df), 2026),
+        )
+        self.assertIn(
+            "Year-end totals: 2025 6 kg, 2024 7 kg, 2023 9 kg.",
+            cumulative_summary(build_cumulative_frame(df, self.TODAY), self.TODAY),
+        )
+
     def test_summaries_without_a_current_year(self):
         # Early January, before the current year's first launch
         df = self._df()

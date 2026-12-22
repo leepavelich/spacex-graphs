@@ -622,6 +622,17 @@ class TestConfigureLogging(unittest.TestCase):
             problems.format(injected), "::error::50%25%0D%0A::notice::sneaky%0A"
         )
 
+    def test_retries_are_not_reported(self):
+        import logging
+
+        urllib3 = logging.getLogger("urllib3")
+        self.addCleanup(urllib3.setLevel, urllib3.level)
+        urllib3.setLevel(logging.NOTSET)
+        self._handlers(quiet=False)
+        retries = logging.getLogger("urllib3.connectionpool")
+        self.assertFalse(retries.isEnabledFor(logging.WARNING))
+        self.assertTrue(cache.logger.isEnabledFor(logging.WARNING))
+
     def test_quiet_shows_only_warnings_and_errors(self):
         import logging
 
