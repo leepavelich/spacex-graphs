@@ -570,6 +570,15 @@ class TestPublishedLaunches(unittest.TestCase):
                     2025, "LEO", "A", 900, datetime.datetime(2025, 1, 1), "F9"
                 ),
                 LaunchRecord(
+                    2025,
+                    "=GTO",
+                    "Lost",
+                    800,
+                    datetime.datetime(2025, 1, 2),
+                    "F9",
+                    "Failure",
+                ),
+                LaunchRecord(
                     2026, "LEO", "B", None, datetime.datetime(2026, 1, 1), "FH"
                 ),
             ]
@@ -580,8 +589,15 @@ class TestPublishedLaunches(unittest.TestCase):
             self.assertEqual(
                 output.published_launches(directory),
                 [
-                    PublishedLaunch(datetime.date(2025, 1, 1), "F9", "A", 900),
-                    PublishedLaunch(datetime.date(2026, 1, 1), "FH", "B", None),
+                    PublishedLaunch(
+                        datetime.date(2025, 1, 1), "F9", "A", "LEO", 900, True
+                    ),
+                    PublishedLaunch(
+                        datetime.date(2025, 1, 2), "F9", "Lost", "=GTO", 800, False
+                    ),
+                    PublishedLaunch(
+                        datetime.date(2026, 1, 1), "FH", "B", "LEO", None, False
+                    ),
                 ],
             )
 
@@ -602,17 +618,19 @@ class TestPublishedLaunches(unittest.TestCase):
         )
 
     def test_malformed_baseline_raises_a_data_error(self):
-        header = b"Date,Vehicle,Payload,Payload Mass (kg)\n"
+        header = b"Date,Vehicle,Payload,Payload Mass (kg),Orbit,Counted Mass (kg)\n"
         for contents in (
             b"",
             # A header with no launches would switch the regression checks off
             header,
-            header + b"2025-01-01,F9,Sat,-100\n",
+            header + b"2025-01-01,F9,Sat,-100,LEO,0\n",
             b"Date,Vehicle\n2025-01-01,F9\n",
-            header + b"never,F9,Sat,100\n",
-            header + b"2025-01-01,F9,Sat,not a mass\n",
-            header + b"2025-01-01,F9,Sat\n",
-            header + b'2025-01-01,F9,"Sat,100\n',
+            header + b"never,F9,Sat,100,LEO,100\n",
+            header + b"2025-01-01,F9,Sat,not a mass,LEO,0\n",
+            header + b"2025-01-01,F9,Sat,100,LEO,\n",
+            header + b"2025-01-01,F9,Sat,100,LEO,not a mass\n",
+            header + b"2025-01-01,F9,Sat,100,LEO\n",
+            header + b'2025-01-01,F9,"Sat,100,LEO,100\n',
         ):
             with (
                 self.subTest(contents=contents),

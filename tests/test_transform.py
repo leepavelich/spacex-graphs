@@ -14,6 +14,7 @@ from spacex_graphs.transform import (
     by_year_summary,
     calendar_day,
     categorize_starlink,
+    category_changes,
     chart_caption,
     clean_orbit_category,
     cumulative_summary,
@@ -21,6 +22,7 @@ from spacex_graphs.transform import (
     payload_mass_by_year_orbit,
     unrecognized_orbits,
 )
+from spacex_graphs.validation import PublishedLaunch
 
 
 class TestCleanOrbitCategory(unittest.TestCase):
@@ -225,6 +227,38 @@ class TestUnrecognizedOrbits(unittest.TestCase):
         orbits = ["LEO", "Cislunar", "Molniya", "inclined meo", "Cislunar", ""]
         launches = [_launch(when, 1, orbit=orbit) for orbit in orbits]
         self.assertEqual(unrecognized_orbits(launches), ["Cislunar", "Cislunar", ""])
+
+
+class TestCategoryChanges(unittest.TestCase):
+    def _published(self, launch):
+        return PublishedLaunch(
+            launch.launch_datetime.date(),
+            launch.vehicle,
+            launch.payload,
+            launch.orbit,
+            launch.payload_mass,
+            True,
+        )
+
+    def test_describes_published_launches_in_a_new_category(self):
+        when = datetime.datetime(2026, 5, 1, 9)
+        starlink = _launch(when, 1, payload="Starlink: Group 1")
+        other = _launch(when.replace(hour=20), 1, payload="Sat")
+        published = [self._published(r) for r in (starlink, other)]
+        # Order, times, new launches and text in the same category don't matter
+        retimed = other._replace(launch_datetime=when.replace(hour=21), orbit="Polar")
+        new = _launch(when.replace(hour=23), 1, orbit="GTO")
+        self.assertEqual(category_changes([new, retimed, starlink], published), [])
+        # Without its prefix, a Starlink launch would move to "LEO (Other)"
+        renamed = starlink._replace(payload="Group 1")
+        self.assertEqual(
+            category_changes([renamed, other], published),
+            ["2026-05-01 Falcon 9: LEO (Starlink) -> LEO (Other)"],
+        )
+        self.assertEqual(
+            category_changes([renamed, other._replace(orbit="SSO")], published),
+            ["2026-05-01 Falcon 9: LEO (Starlink) -> SSO (Other)"],
+        )
 
 
 class TestBuildDataFrame(unittest.TestCase):

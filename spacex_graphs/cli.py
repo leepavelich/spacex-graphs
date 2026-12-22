@@ -138,7 +138,16 @@ def load_launch_records(
             len(unrecognized),
             "; ".join(dict.fromkeys(unrecognized)),
         )
-    validation.check_published_launches(records, output.published_launches(output_dir))
+    published = output.published_launches(output_dir)
+    validation.check_published_launches(records, published)
+    changes = transform.category_changes(records, published)
+    validation.check_category_changes(changes)
+    if changes:
+        logger.warning(
+            "%d published launches changed orbit category: %s",
+            len(changes),
+            "; ".join(changes),
+        )
     return records
 
 

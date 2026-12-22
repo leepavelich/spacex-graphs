@@ -71,6 +71,8 @@ The run exits with code 1 and does not publish when any of these checks fails.
 - No Falcon launch is found within the past 30 days.
 - A table row looks like a past launch but can't be parsed.
 - A launch in the published CSV is missing, its known mass becomes unknown, or its reported mass drops by both more than 50% and at least 1,000 kg.
+- A launch in the published CSV that counted toward the graphs no longer has a successful outcome.
+- More than five launches in the published CSV move to another orbit category in one run. Up to five are published, with a warning that names them.
 - A reported payload mass is negative or exceeds its vehicle's plausibility limit.
 - No outcomes are classified as successful, or more than two launches have an outcome the script doesn't recognize. Up to two count as 0 kg, with a warning that names them.
 - More than five launches have an orbit the script doesn't recognize. Up to five count as `Other`, with a warning that names them.
@@ -83,7 +85,7 @@ A GitHub Actions workflow runs the tests and renders daily in Docker, then commi
 Open the failed run linked in the `scheduled-graph-update` issue and read its annotations and job summary. Close the issue once a scheduled run succeeds.
 
 - If a past year has no Falcon launches, or many published launches from one year go missing, check whether Wikipedia moved them to their own archive page. This can happen at any time of year. Add the new page and its table layout to `WIKIPEDIA_PAGES` in `config.py`. Don't delete the CSV for this: the launches still exist, and without the baseline a partial move could be published.
-- If a published launch or its mass goes missing, or its reported mass drops sharply, check Wikipedia and the parser first. If the source change is genuine and should pass, explain it in a PR and delete `outputs/spacex_launches.csv` in that PR. The next scheduled run will establish a fresh validation baseline.
+- If a published launch or its mass goes missing or stops counting, its reported mass drops sharply, or many launches change orbit category, check Wikipedia and the parser first. If the source change is genuine and should pass, explain it in a PR and delete `outputs/spacex_launches.csv` in that PR. The next scheduled run will establish a fresh validation baseline.
 
 ## Project Structure
 

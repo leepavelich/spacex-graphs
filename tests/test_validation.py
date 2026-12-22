@@ -19,6 +19,7 @@ from spacex_graphs.validation import (
     NoRecentLaunchesError,
     PublishedLaunch,
     PublishedLaunchesLostError,
+    check_category_changes,
     check_orbits,
     check_outcomes,
     check_pages_not_empty,
@@ -173,6 +174,15 @@ class TestOutcomeAndMassIntegrity(unittest.TestCase):
         ):
             check_orbits(["SpaceX"] * 5 + ["NASA"])
 
+    def test_only_a_few_published_category_changes_are_tolerated(self):
+        change = "2026-06-01 Falcon 9: LEO (Starlink) -> LEO (Other)"
+        check_category_changes([])
+        check_category_changes([change] * 5)
+        with self.assertRaisesRegex(
+            OrbitIntegrityError, "6 published launches changed orbit category: 2026-06"
+        ):
+            check_category_changes([change] * 6)
+
     def test_vehicle_mass_limits_and_unknown_vehicle_fallback(self):
         for vehicle, ceiling in (
             ("Falcon 1", 2_000),
@@ -239,9 +249,14 @@ class TestOutcomeAndMassIntegrity(unittest.TestCase):
         )
 
 
-def _published(launch, mass=1):
+def _published(launch, mass=1, counted=True):
     return PublishedLaunch(
-        launch.launch_datetime.date(), launch.vehicle, launch.payload, mass
+        date=launch.launch_datetime.date(),
+        vehicle=launch.vehicle,
+        payload=launch.payload,
+        orbit=launch.orbit,
+        mass=mass,
+        counted=counted and mass is not None,
     )
 
 
@@ -292,6 +307,35 @@ class TestCheckPublishedLaunches(unittest.TestCase):
         with self.assertRaises(PublishedLaunchesLostError) as ctx:
             check_published_launches([*unknown, *self.records[3:]], self.published)
         self.assertIn("3 published launches lost their mass", str(ctx.exception))
+
+    def test_a_counted_mass_no_longer_counting_fails(self):
+        # The mass is still reported, but the graphs would drop it
+        reworded = self.records[0]._replace(outcome="Success (booster lost)")
+        with self.assertRaisesRegex(
+            PublishedLaunchesLostError,
+            r"^1 published launches no longer count as successful: "
+            r"2025-01-01 Falcon 9 \(Sat\) \(has",
+        ):
+            check_published_launches([reworded, *self.records[1:]], self.published)
+        # A launch already published as a failure may stay one
+        failed = _published(self.records[0], counted=False)
+        check_published_launches(
+            [reworded, *self.records[1:]], [failed, *self.published[1:]]
+        )
+
+    def test_another_launch_counting_does_not_mask_one_that_stopped(self):
+        sat_a = _launch(2026, 5, 5, payload="Sat A")
+        sat_b = sat_a._replace(payload="Sat B")
+        published = [_published(sat_a), _published(sat_b, counted=False)]
+        changed = [sat_a._replace(outcome="Failure"), sat_b]
+        with self.assertRaisesRegex(PublishedLaunchesLostError, r"\(Sat A\)"):
+            check_published_launches(changed, published)
+
+    def test_a_lost_mass_is_not_also_reported_as_uncounted(self):
+        unknown = self.records[0]._replace(payload_mass=None)
+        with self.assertRaises(PublishedLaunchesLostError) as ctx:
+            check_published_launches([unknown, *self.records[1:]], self.published)
+        self.assertNotIn("no longer count", str(ctx.exception))
 
     def test_two_known_masses_on_one_day_need_two_known_matches(self):
         first = _launch(2026, 5, 5)
@@ -553,6 +597,7 @@ class TestPolicyValues(unittest.TestCase):
         self.assertEqual(config.REQUEST_TIMEOUT, 10)
         self.assertEqual(config.MAX_UNRECOGNIZED_ORBITS, 5)
         self.assertEqual(config.MAX_UNRECOGNIZED_OUTCOMES, 2)
+        self.assertEqual(config.MAX_PUBLISHED_CATEGORY_CHANGES, 5)
         self.assertEqual(config.MAX_PUBLISHED_MASS_DROP_FRACTION, 0.5)
         self.assertEqual(config.MIN_PUBLISHED_MASS_DROP_KG, 1_000)
         self.assertEqual(config.MIN_CUMULATIVE_YEAR, 2017)

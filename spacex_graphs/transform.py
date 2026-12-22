@@ -2,6 +2,7 @@
 
 import datetime
 import re
+from collections import Counter, defaultdict
 from collections.abc import Iterable, Sequence
 from types import MappingProxyType
 from typing import Final, NewType
@@ -24,7 +25,7 @@ from spacex_graphs.config import (
     OrbitCategory,
 )
 from spacex_graphs.parsing import FOOTNOTE, LaunchRecord
-from spacex_graphs.validation import OutcomeKind, outcome_kind
+from spacex_graphs.validation import OutcomeKind, PublishedLaunch, outcome_kind
 
 
 class Col:
@@ -116,6 +117,45 @@ def categorize_starlink(payload: str, orbit: str) -> OrbitCategory:
     return (
         _starlink_category(category) if "starlink" in payload.casefold() else category
     )
+
+
+def _categories_by_day(
+    launches: Iterable[tuple[datetime.date, str, str, str]],
+) -> dict[tuple[datetime.date, str], Counter[OrbitCategory]]:
+    """Counts the categories of (date, vehicle, payload, orbit) launches, grouped
+    by date and vehicle."""
+    days: dict[tuple[datetime.date, str], Counter[OrbitCategory]]
+    days = defaultdict(Counter)
+    for date, vehicle, payload, orbit in launches:
+        days[(date, vehicle)][categorize_starlink(payload, orbit)] += 1
+    return days
+
+
+def category_changes(
+    records: Iterable[LaunchRecord], published: Iterable[PublishedLaunch]
+) -> list[str]:
+    """Describes each published launch that moved to another orbit category.
+
+    Published launches are categorized again here, by their raw orbit and payload,
+    so changing ORBIT_MAPPING isn't a change: only new text from Wikipedia is.
+    Launches are compared by date and vehicle, as in check_published_launches.
+    """
+    before = _categories_by_day(
+        (launch.date, launch.vehicle, launch.payload, launch.orbit)
+        for launch in published
+    )
+    after = _categories_by_day(
+        (r.launch_datetime.date(), r.vehicle, r.payload, r.orbit) for r in records
+    )
+    return [
+        f"{date.isoformat()} {vehicle}: {old} -> {new}"
+        for (date, vehicle), categories in before.items()
+        for old, new in zip(
+            (categories - after[(date, vehicle)]).elements(),
+            (after[(date, vehicle)] - categories).elements(),
+            strict=False,
+        )
+    ]
 
 
 def launch_succeeded(outcome: str) -> bool:

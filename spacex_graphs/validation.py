@@ -12,6 +12,7 @@ from spacex_graphs.config import (
     FIRST_CONTINUOUS_YEAR,
     MAX_DAYS_SINCE_LAUNCH,
     MAX_PAYLOAD_MASS_KG,
+    MAX_PUBLISHED_CATEGORY_CHANGES,
     MAX_PUBLISHED_MASS_DROP_FRACTION,
     MAX_UNRECOGNIZED_ORBITS,
     MAX_UNRECOGNIZED_OUTCOMES,
@@ -94,7 +95,9 @@ class PublishedLaunch(NamedTuple):
     date: datetime.date
     vehicle: str
     payload: str
+    orbit: str  # Wikipedia's text, not the category
     mass: int | None
+    counted: bool  # whether the graphs include the mass
 
 
 def check_pages_not_empty(page_records: Mapping[str, Sequence[LaunchRecord]]) -> None:
@@ -182,6 +185,19 @@ def check_orbits(unrecognized: Sequence[str]) -> None:
             f"{len(unrecognized)} launch orbits are unrecognized: "
             + _summarize(list(dict.fromkeys(unrecognized)))
             + " (has the Wikipedia orbit column changed?)"
+        )
+
+
+def check_category_changes(changes: Sequence[str]) -> None:
+    """Fails if too many published launches moved to another orbit category.
+
+    changes describes each one: see transform.category_changes.
+    """
+    if len(changes) > MAX_PUBLISHED_CATEGORY_CHANGES:
+        raise OrbitIntegrityError(
+            f"{len(changes)} published launches changed orbit category: "
+            + _summarize(changes)
+            + " (have the Wikipedia orbit or payload columns changed?)"
         )
 
 
@@ -286,6 +302,25 @@ def _match_launches(
     return lost, missing
 
 
+def _no_longer_counted(
+    published: Sequence[PublishedLaunch], current: Sequence[PublishedLaunch]
+) -> list[PublishedLaunch]:
+    """Launches on one date and vehicle whose mass the graphs used to include.
+
+    They are matched as _match_launches matches known masses, by treating a
+    mass that doesn't count as unknown.
+    """
+
+    def counted_only(launches: Sequence[PublishedLaunch]) -> list[PublishedLaunch]:
+        return [
+            launch if launch.counted else launch._replace(mass=None)
+            for launch in launches
+        ]
+
+    lost, _ = _match_launches(counted_only(published), counted_only(current))
+    return lost
+
+
 def _pair_known_masses(
     published: Sequence[PublishedLaunch], current: Sequence[PublishedLaunch]
 ) -> Iterator[tuple[PublishedLaunch, int, int]]:
@@ -337,6 +372,8 @@ def check_published_launches(
     one. No known mass may be lost: a payload named once on the date is
     matched by name, the rest by count. Large relative and absolute drops in a
     known mass can also indicate parser drift instead of a Wikipedia correction.
+    Nor may a mass the graphs included stop counting because the launch's
+    outcome no longer reads as a success.
     published is empty on a first run.
     """
     if not published:
@@ -346,7 +383,15 @@ def check_published_launches(
     for record in records:
         date = record.launch_datetime.date()
         current[(date, record.vehicle)].append(
-            PublishedLaunch(date, record.vehicle, record.payload, record.payload_mass)
+            PublishedLaunch(
+                date=date,
+                vehicle=record.vehicle,
+                payload=record.payload,
+                orbit=record.orbit,
+                mass=record.payload_mass,
+                counted=record.payload_mass is not None
+                and outcome_kind(record.outcome) is OutcomeKind.SUCCESS,
+            )
         )
 
     published_by_day: dict[tuple[datetime.date, str], list[PublishedLaunch]] = (
@@ -357,11 +402,17 @@ def check_published_launches(
 
     missing: list[PublishedLaunch] = []
     lost_mass: list[PublishedLaunch] = []
+    uncounted: list[PublishedLaunch] = []
     drops: list[str] = []
     for key, launches in published_by_day.items():
         lost, gone = _match_launches(launches, current[key])
         lost_mass.extend(lost)
         missing.extend(gone)
+        uncounted.extend(
+            launch
+            for launch in _no_longer_counted(launches, current[key])
+            if launch not in lost
+        )
         for launch, old_mass, new_mass in _pair_known_masses(launches, current[key]):
             drop = old_mass - new_mass
             if (
@@ -381,6 +432,11 @@ def check_published_launches(
             f"{len(lost_mass)} published launches lost their mass: "
             + _summarize(list(map(_describe, lost_mass)))
         )
+    if uncounted:
+        problems.append(
+            f"{len(uncounted)} published launches no longer count as successful: "
+            + _summarize(list(map(_describe, uncounted)))
+        )
     if drops:
         problems.append(
             f"{len(drops)} published launches have large mass drops: "
@@ -388,6 +444,6 @@ def check_published_launches(
         )
     if problems:
         raise PublishedLaunchesLostError(
-            ". ".join(problems) + " (has part of a Wikipedia table stopped parsing, "
+            ". ".join(problems) + " (has part of a Wikipedia table changed, "
             "or moved to a page not in WIKIPEDIA_PAGES?)"
         )
