@@ -173,10 +173,12 @@ class TestLoadLaunchRecords(unittest.TestCase):
         self.assertEqual(len(records), len(EVERY_YEAR) + len(WIKIPEDIA_PAGES) - 1)
 
     def test_missing_past_year_is_fatal(self):
-        # As if Wikipedia split 2025 out into a page this project doesn't fetch
-        without_2025 = [r for r in EVERY_YEAR if r.year != 2025]
+        # As if Wikipedia split 2025 out into a page this project doesn't fetch.
+        # The Starship page still lists its own 2025 launches.
+        pages = self._pages([r for r in EVERY_YEAR if r.year != 2025])
+        pages[WIKIPEDIA_PAGES[-1]] = [_launch(2025, vehicle="Block 2 Starship")]
         with self.assertRaises(validation.MissingYearsError) as ctx:
-            self._load(self._pages(without_2025))
+            self._load(pages)
         self.assertIn("2025", str(ctx.exception))
 
     def test_current_year_may_be_empty(self):
@@ -515,7 +517,8 @@ class TestFixtureRoundTrip(unittest.TestCase):
         with (
             tempfile.TemporaryDirectory() as tmp,
             mock.patch.object(cli, "WIKIPEDIA_PAGES", (falcon, starship)),
-            mock.patch.object(validation, "FIRST_CONTINUOUS_YEAR", 2024),
+            # The Falcon fixture has no 2024 launches
+            mock.patch.object(validation, "FIRST_CONTINUOUS_YEAR", 2025),
             mock.patch.object(requests.Session, "get", side_effect=get),
         ):
             cache_dir, output_dir = (

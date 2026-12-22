@@ -52,9 +52,9 @@ WIKIPEDIA_PAGES: Final[tuple[Page, ...]] = (
 # blocked or broken fetch can't keep publishing frozen data as if it were new.
 STALE_CACHE_LIMIT: Final = datetime.timedelta(days=3)
 
-# SpaceX has launched every year since 2012 (2011 had no launches). A past year
-# with no launches means a page is missing from WIKIPEDIA_PAGES, most likely
-# because Wikipedia split last year out of the current list into its own page.
+# Falcon has launched every year since 2012 (2011 had no launches). A past year
+# with no Falcon launches means a page is missing from WIKIPEDIA_PAGES, most
+# likely because Wikipedia split a year out of the current list into its own page.
 FIRST_CONTINUOUS_YEAR: Final = 2012
 
 # The newest parsed launch must be at most this old. SpaceX hasn't gone more

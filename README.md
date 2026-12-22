@@ -64,7 +64,7 @@ Downloaded pages are cached in `.cache/`. The script asks Wikipedia for updates 
 
 The run exits with code 1 and does not publish when any of these checks fails.
 
-- A Wikipedia page parses to no launches, or a completed year from 2012 onwards has no launches.
+- A Wikipedia page parses to no launches, or a completed year from 2012 onwards has no Falcon launches.
 - A Wikipedia page can't be fetched and has no usable cached copy confirmed current within the past three days.
 - No launch is found within the past 30 days.
 - A launch in the published CSV is missing, its known mass becomes unknown, or its reported mass drops by both more than 50% and at least 1,000 kg.
@@ -78,7 +78,7 @@ A GitHub Actions workflow runs the tests and renders daily in Docker, then commi
 
 Open the failed run linked in the `scheduled-graph-update` issue and read its annotations and job summary. Close the issue once a scheduled run succeeds.
 
-- If the previous Falcon launch year is missing around New Year, check whether Wikipedia moved it to its own archive. Add the new page and its table layout to `WIKIPEDIA_PAGES` in `config.py`.
+- If a past year has no Falcon launches, or many published launches from one year go missing, check whether Wikipedia moved them to their own archive page. This can happen at any time of year. Add the new page and its table layout to `WIKIPEDIA_PAGES` in `config.py`. Don't delete the CSV for this: the launches still exist, and without the baseline a partial move could be published.
 - If a published launch or its mass goes missing, or its reported mass drops sharply, check Wikipedia and the parser first. If the source change is genuine and should pass, explain it in a PR and delete `outputs/spacex_launches.csv` in that PR. The next scheduled run will establish a fresh validation baseline.
 
 ## Project Structure

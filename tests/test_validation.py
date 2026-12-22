@@ -98,6 +98,19 @@ class TestCheckYearCoverage(unittest.TestCase):
                     check_year_coverage([_launch(y) for y in years], TODAY)
                 self.assertIn(str(missing), str(ctx.exception))
 
+    def test_starship_launches_do_not_hide_a_missing_falcon_year(self):
+        falcon = [_launch(y) for y in range(2012, 2027) if y != 2025]
+        for vehicle in ("Starship", "Block 2 Starship"):
+            with (
+                self.subTest(vehicle=vehicle),
+                self.assertRaisesRegex(MissingYearsError, "no Falcon .* 2025"),
+            ):
+                check_year_coverage([*falcon, _launch(2025, vehicle=vehicle)], TODAY)
+
+    def test_falcon_heavy_launches_count(self):
+        falcon = [_launch(y) for y in range(2012, 2026) if y != 2025]
+        check_year_coverage([*falcon, _launch(2025, vehicle="Falcon Heavy")], TODAY)
+
     def test_years_before_2012_and_the_current_year_may_be_empty(self):
         check_year_coverage([_launch(y) for y in range(2012, 2026)], TODAY)
 
