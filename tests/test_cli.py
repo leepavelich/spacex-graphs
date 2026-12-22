@@ -26,6 +26,9 @@ from spacex_graphs.parsing import LaunchRecord
 from spacex_graphs.validation import PublishedLaunch
 
 TODAY = datetime.date(2026, 10, 3)
+# By layout, as a new page can go anywhere in the list
+FALCON_PAGE = next(page for page in WIKIPEDIA_PAGES if page.layout == "falcon")
+STARSHIP_PAGE = next(page for page in WIKIPEDIA_PAGES if page.layout == "starship")
 SVG = "http://www.w3.org/2000/svg"
 
 
@@ -44,7 +47,7 @@ EVERY_YEAR = [
 
 class TestFetchAndParse(unittest.TestCase):
     def test_fetches_the_page_url_and_parses_with_its_layout(self):
-        page = WIKIPEDIA_PAGES[-1]
+        page = STARSHIP_PAGE
         with (
             mock.patch.object(cache, "fetch_with_cache") as fetch,
             mock.patch.object(
@@ -87,12 +90,12 @@ class TestLoadLaunchRecords(unittest.TestCase):
             page: [_launch(filler_year, 1, i + 1)]
             for i, page in enumerate(WIKIPEDIA_PAGES)
         }
-        pages[WIKIPEDIA_PAGES[0]] = first_page
+        pages[FALCON_PAGE] = first_page
         return pages
 
     def test_page_with_no_records_is_fatal(self):
         pages = self._pages(EVERY_YEAR)
-        empty_page = WIKIPEDIA_PAGES[-1]
+        empty_page = STARSHIP_PAGE
         pages[empty_page] = []
         with self.assertRaises(validation.EmptyPageError) as ctx:
             self._load(pages)
@@ -106,7 +109,7 @@ class TestLoadLaunchRecords(unittest.TestCase):
         # As if Wikipedia split 2025 out into a page this project doesn't fetch.
         # The Starship page still lists its own 2025 launches.
         pages = self._pages([r for r in EVERY_YEAR if r.year != 2025])
-        pages[WIKIPEDIA_PAGES[-1]] = [_launch(2025, vehicle="Block 2 Starship")]
+        pages[STARSHIP_PAGE] = [_launch(2025, vehicle="Block 2 Starship")]
         with self.assertRaises(validation.MissingYearsError) as ctx:
             self._load(pages)
         self.assertIn("2025", str(ctx.exception))
@@ -209,12 +212,12 @@ class TestLoadLaunchRecords(unittest.TestCase):
         self.assertIn("2012-06-01 Falcon 9 ('Nominal')", logs.output[0])
 
     def test_a_new_orbit_is_published_with_a_warning(self):
-        new = [r._replace(orbit="Cislunar") for r in EVERY_YEAR[:2]]
+        new = [r._replace(orbit="Nowhere") for r in EVERY_YEAR[:2]]
         with self.assertLogs(cli.logger, "WARNING") as logs:
             records = self._load(self._pages([*new, *EVERY_YEAR[2:]]))
         self.assertIn(new[0], records)
         self.assertIn("Counted 2 launches", logs.output[0])
-        self.assertTrue(logs.output[0].endswith("ORBIT_MAPPING: Cislunar"))
+        self.assertTrue(logs.output[0].endswith("ORBIT_MAPPING: Nowhere"))
 
 
 class TestMain(unittest.TestCase):
@@ -438,7 +441,7 @@ class TestRun(unittest.TestCase):
 
 class TestFixtureRoundTrip(unittest.TestCase):
     def test_real_html_fixtures_run_through_cache_to_published_baseline(self):
-        falcon, starship = WIKIPEDIA_PAGES[-2:]
+        falcon, starship = FALCON_PAGE, STARSHIP_PAGE
         fixtures = pathlib.Path(__file__).parent / "fixtures"
         html = {
             falcon.url: (fixtures / "falcon_launches.html").read_bytes(),

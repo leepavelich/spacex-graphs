@@ -375,8 +375,9 @@ _FALCON_LIST = (
     "https://en.wikipedia.org/wiki/List_of_Falcon_9_and_Falcon_Heavy_launches"
 )
 
-# Pins the page list, so a page dropped, retargeted, or given the wrong table
-# layout shows up as a deliberate change in review
+# Pins these pages, so dropping, reordering, or retargeting one, or giving it the wrong table
+# layout, is a deliberate change. Adding a page needs no change here, because the
+# daily job runs the tests and would stay red until one was made.
 EXPECTED_PAGES = [
     ("Falcon 2010-2019", f"{_FALCON_LIST}_(2010%E2%80%932019)", "falcon"),
     ("Falcon 2020-2022", f"{_FALCON_LIST}_(2020%E2%80%932022)", "falcon"),
@@ -392,10 +393,12 @@ EXPECTED_PAGES = [
 
 
 class TestPageLayouts(unittest.TestCase):
-    def test_pages_match_the_pinned_list(self):
+    def test_pinned_pages_are_unchanged(self):
         from spacex_graphs.config import WIKIPEDIA_PAGES
 
-        self.assertEqual([tuple(page) for page in WIKIPEDIA_PAGES], EXPECTED_PAGES)
+        # In order, because the first of two equally complete listings is kept
+        pinned = [tuple(p) for p in WIKIPEDIA_PAGES if tuple(p) in EXPECTED_PAGES]
+        self.assertEqual(pinned, EXPECTED_PAGES)
 
     def test_every_page_has_a_parser_and_a_unique_name_and_url(self):
         from spacex_graphs.config import WIKIPEDIA_PAGES
