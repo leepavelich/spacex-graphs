@@ -123,6 +123,12 @@ def load_launch_records(
     validation.check_year_coverage(records, today)
     validation.check_payload_masses(records)
     validation.check_outcomes(records)
+    if uncounted := validation.unrecognized_outcomes(records):
+        logger.warning(
+            "Counted %d launches as 0 kg because their outcomes are unrecognized: %s",
+            len(uncounted),
+            "; ".join(uncounted),
+        )
     unrecognized = transform.unrecognized_orbits(records)
     validation.check_orbits(unrecognized)
     if unrecognized:

@@ -256,6 +256,14 @@ class TestLoadLaunchRecords(unittest.TestCase):
         with self.assertRaises(OrbitIntegrityError):
             self._load(self._pages(swapped))
 
+    def test_a_new_outcome_is_published_with_a_warning(self):
+        new = EVERY_YEAR[0]._replace(outcome="Nominal")
+        with self.assertLogs(cli.logger, "WARNING") as logs:
+            records = self._load(self._pages([new, *EVERY_YEAR[1:]]))
+        self.assertIn(new, records)
+        self.assertIn("Counted 1 launches as 0 kg", logs.output[0])
+        self.assertIn("2012-06-01 Falcon 9 ('Nominal')", logs.output[0])
+
     def test_a_new_orbit_is_published_with_a_warning(self):
         new = [r._replace(orbit="Cislunar") for r in EVERY_YEAR[:2]]
         with self.assertLogs(cli.logger, "WARNING") as logs:

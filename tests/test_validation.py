@@ -149,12 +149,21 @@ class TestOutcomeAndMassIntegrity(unittest.TestCase):
                 ]
             )
 
-    def test_only_a_small_fraction_of_unknown_outcomes_is_tolerated(self):
-        launch = _launch(2026)
-        unknown = launch._replace(outcome="Low Earth orbit")
-        check_outcomes([launch] * 19 + [unknown])
-        with self.assertRaisesRegex(OutcomeIntegrityError, "1 of 19.*unrecognized"):
-            check_outcomes([launch] * 18 + [unknown])
+    def test_only_two_unrecognized_outcomes_are_tolerated(self):
+        # However long the history, which a percentage would not guarantee
+        history = [_launch(2026)] * 1000
+        unknown = _launch(2026, 6, 2)._replace(outcome="Nominal")
+        self.assertEqual(validation.unrecognized_outcomes(history), [])
+        self.assertEqual(
+            validation.unrecognized_outcomes([*history, unknown]),
+            ["2026-06-02 Falcon 9 ('Nominal')"],
+        )
+        check_outcomes([*history, unknown, unknown])
+        with self.assertRaisesRegex(
+            OutcomeIntegrityError,
+            r"3 launch outcomes are unrecognized: 2026-06-02 Falcon 9 \('Nominal'\)",
+        ):
+            check_outcomes([*history, unknown, unknown, unknown])
 
     def test_only_a_few_unrecognized_orbits_are_tolerated(self):
         check_orbits([])
@@ -533,7 +542,7 @@ class TestPolicyValues(unittest.TestCase):
         self.assertEqual(config.STALE_CACHE_LIMIT, datetime.timedelta(days=3))
         self.assertEqual(config.REQUEST_TIMEOUT, 10)
         self.assertEqual(config.MAX_UNRECOGNIZED_ORBITS, 5)
-        self.assertEqual(config.MAX_UNRECOGNIZED_OUTCOME_FRACTION, 0.05)
+        self.assertEqual(config.MAX_UNRECOGNIZED_OUTCOMES, 2)
         self.assertEqual(config.MAX_PUBLISHED_MASS_DROP_FRACTION, 0.5)
         self.assertEqual(config.MIN_PUBLISHED_MASS_DROP_KG, 1_000)
         self.assertEqual(config.MIN_CUMULATIVE_YEAR, 2017)
