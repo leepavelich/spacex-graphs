@@ -57,8 +57,11 @@ run mypy
 run coverage erase
 run coverage run --branch -m unittest discover -s tests
 run coverage report --fail-under=95 --show-missing
-run pip-audit --progress-spinner off --disable-pip --require-hashes -r requirements.txt
-run pip-audit --progress-spinner off --disable-pip --require-hashes -r requirements-dev.txt
+# CVE-2026-137940: Pillow's ImageMath can crash on a crafted image. Nothing
+# here uses ImageMath, and no fixed release exists yet. Remove the ignore
+# once Pillow ships one. Keep tests.yml in sync.
+run pip-audit --progress-spinner off --ignore-vuln CVE-2026-137940 --disable-pip --require-hashes -r requirements.txt
+run pip-audit --progress-spinner off --ignore-vuln CVE-2026-137940 --disable-pip --require-hashes -r requirements-dev.txt
 run check_locks
 run_if_installed actionlint
 run_if_installed hadolint Dockerfile

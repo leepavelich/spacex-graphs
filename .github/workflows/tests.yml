@@ -55,9 +55,12 @@ jobs:
           coverage report --fail-under=95 --show-missing
 
       - name: Audit Dependencies for Known Vulnerabilities
+        # CVE-2026-137940: Pillow's ImageMath can crash on a crafted image. Nothing
+        # here uses ImageMath, and no fixed release exists yet. Remove the ignore
+        # once Pillow ships one. Keep scripts/check.sh in sync.
         run: |
-          pip-audit --progress-spinner off --disable-pip --require-hashes -r requirements.txt
-          pip-audit --progress-spinner off --disable-pip --require-hashes -r requirements-dev.txt
+          pip-audit --progress-spinner off --ignore-vuln CVE-2026-137940 --disable-pip --require-hashes -r requirements.txt
+          pip-audit --progress-spinner off --ignore-vuln CVE-2026-137940 --disable-pip --require-hashes -r requirements-dev.txt
 
       - name: Check Lock Files Match Their Sources
         # Fails when requirements*.txt no longer match requirements*.in, for
@@ -81,19 +84,19 @@ jobs:
             rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
 
       - name: Lint Dockerfile
-        # hadolint v2.15.1
+        # hadolint v2.16.1
         run: |
           docker run --rm -i --network none --read-only --cap-drop ALL \
             --security-opt no-new-privileges:true \
-            hadolint/hadolint@sha256:32dac94127fd60b7b7e3fbfc65e1383b9b5e25c9bfd7b8536de7a539fe68a12d \
+            hadolint/hadolint@sha256:e34c5043282e5d76212d5aff8e0cf002fb9348d6ccf19bd487b4a4675a16ff6d \
             < Dockerfile
 
       - name: Lint Shell Scripts
-        # ShellCheck v0.11.0
+        # ShellCheck v0.12.0
         run: |
           docker run --rm --network none --read-only --cap-drop ALL \
             --security-opt no-new-privileges:true -v "$PWD:/repo:ro" -w /repo \
-            koalaman/shellcheck@sha256:61862eba1fcf09a484ebcc6feea46f1782532571a34ed51fedf90dd25f925a8d \
+            koalaman/shellcheck@sha256:58f379f5dc85dd049c9795f66706745f7cf9c8638f5149f4a5b87c0d42de4149 \
             scripts/check.sh scripts/update-locks.sh
 
   docker:
