@@ -434,7 +434,7 @@ class TestSaveLaunchesCsv(unittest.TestCase):
                     "LEO",
                     "Starlink 9",
                     17000,
-                    datetime.datetime(2026, 2, 1, 5, 30),
+                    datetime.datetime(2026, 2, 1, 17, 30),
                     "Falcon 9",
                 ),
                 LaunchRecord(
@@ -479,7 +479,9 @@ class TestSaveLaunchesCsv(unittest.TestCase):
         self.assertEqual(
             [row["Date"] for row in rows], ["2025-07-04", "2026-02-01", "2026-09-01"]
         )
-        self.assertEqual(rows[1]["Time (UTC)"], "05:30:00")
+        # Zero-padded, on a 24-hour clock
+        self.assertEqual(rows[0]["Time (UTC)"], "00:00:00")
+        self.assertEqual(rows[1]["Time (UTC)"], "17:30:00")
         self.assertEqual(rows[0]["Orbit"], "GTO[12]")
         self.assertEqual(rows[0]["Orbit Category"], "GTO/GEO")
         self.assertEqual(rows[1]["Orbit Category"], "LEO (Starlink)")

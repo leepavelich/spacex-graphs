@@ -63,7 +63,8 @@ class TestFetchWithCache(unittest.TestCase):
         self.get.return_value = _response(304)
         self.assertEqual(self._fetch(), (b"<html>cached</html>", True))
         sent_headers = self.get.call_args.kwargs["headers"]
-        self.assertEqual(sent_headers["If-None-Match"], '"v1"')
+        # The User-Agent goes with conditional requests too
+        self.assertEqual(sent_headers, {**HEADERS, "If-None-Match": '"v1"'})
 
     def test_network_error_falls_back_to_cache(self):
         self._prime()
@@ -389,6 +390,27 @@ class TestFetchWithCache(unittest.TestCase):
             cache._write_atomically(path, b"replacement")
         self.assertEqual(sorted(os.listdir(self._tmp.name)), before)
         self.assertEqual(cache._read_content(path), b"original")
+
+    def test_crash_between_the_two_writes_cannot_confirm_an_old_body(self):
+        # If the new validators were saved without the new body, the next 304
+        # would confirm the old body as current
+        self._prime(b"old")
+        new = _response(200, b"new", {"ETag": '"v2"'})
+        self.get.return_value = new
+        real = os.replace
+        calls = iter((real, mock.Mock(side_effect=OSError("disk error"))))
+        with (
+            mock.patch.object(os, "replace", lambda *args: next(calls)(*args)),
+            self.assertRaises(OSError),
+        ):
+            self._fetch()
+
+        def server(url, *, headers, **kwargs):
+            current = headers.get("If-None-Match") == '"v2"'
+            return _response(304) if current else new
+
+        self.get.side_effect = server
+        self.assertEqual(self._fetch()[0], b"new")
 
     def test_stale_limit_boundary(self):
         self._prime()
