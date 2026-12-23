@@ -3,9 +3,9 @@
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="540pt" height="446.4pt" viewBox="0 0 540 446.4" xmlns="http://www.w3.org/2000/svg" version="1.1" role="img" aria-labelledby="chart-title chart-desc">
  <title id="chart-title">SpaceX Payload Mass Launched by Year and Destination</title>
- <desc id="chart-desc">Stacked bar chart of the payload mass SpaceX launched each year from 2010 to 2026, split by destination orbit. The heaviest full year is 2025, with 2,190,555 kg. 2026 so far totals 1,583,896 kg. Marked with an asterisk: 2010, 2026. Data: Wikipedia contributors, CC BY-SA 4.0, launches through 19 December 2026.
+ <desc id="chart-desc">Stacked bar chart of the payload mass SpaceX launched each year from 2010 to 2026, split by destination orbit. The heaviest full year is 2025, with 2,190,555 kg. 2026 so far totals 1,624,496 kg. Marked with an asterisk: 2010, 2026. Data: Wikipedia contributors, CC BY-SA 4.0, launches through 21 December 2026.
 73 successful launches with no reported payload mass count as 0 kg,
-including 28 of 139 in 2026 and 15 of 167 in 2025.
+including 28 of 140 in 2026 and 15 of 167 in 2025.
 * Low total: over 10% of that year's successful launches have no reported mass.</desc>
  <style type="text/css">
  @media (prefers-color-scheme: dark) {
@@ -1188,8 +1188,8 @@ z
    <g id="patch_16">
     <path d="M 507.6525 326.581124 
 L 521.2975 326.581124 
-L 521.2975 224.673642 
-L 507.6525 224.673642 
+L 521.2975 219.54894 
+L 507.6525 219.54894 
 z
 " clip-path="url(#pf1c39b896f)" style="fill: #5a87f0; stroke: #ffffff; stroke-width: 0.35; stroke-linejoin: miter"/>
    </g>
@@ -1314,10 +1314,10 @@ z
 " clip-path="url(#pf1c39b896f)" style="fill: #d278a5; stroke: #ffffff; stroke-width: 0.35; stroke-linejoin: miter"/>
    </g>
    <g id="patch_32">
-    <path d="M 507.6525 224.673642 
-L 521.2975 224.673642 
-L 521.2975 214.479271 
-L 507.6525 214.479271 
+    <path d="M 507.6525 219.54894 
+L 521.2975 219.54894 
+L 521.2975 209.354569 
+L 507.6525 209.354569 
 z
 " clip-path="url(#pf1c39b896f)" style="fill: #d278a5; stroke: #ffffff; stroke-width: 0.35; stroke-linejoin: miter"/>
    </g>
@@ -1442,10 +1442,10 @@ z
 " clip-path="url(#pf1c39b896f)" style="fill: #5a5ab4; stroke: #ffffff; stroke-width: 0.35; stroke-linejoin: miter"/>
    </g>
    <g id="patch_48">
-    <path d="M 507.6525 214.479271 
-L 521.2975 214.479271 
-L 521.2975 142.045517 
-L 507.6525 142.045517 
+    <path d="M 507.6525 209.354569 
+L 521.2975 209.354569 
+L 521.2975 136.920815 
+L 507.6525 136.920815 
 z
 " clip-path="url(#pf1c39b896f)" style="fill: #5a5ab4; stroke: #ffffff; stroke-width: 0.35; stroke-linejoin: miter"/>
    </g>
@@ -1570,10 +1570,10 @@ z
 " clip-path="url(#pf1c39b896f)" style="fill: #a5961e; stroke: #ffffff; stroke-width: 0.35; stroke-linejoin: miter"/>
    </g>
    <g id="patch_64">
-    <path d="M 507.6525 142.045517 
-L 521.2975 142.045517 
-L 521.2975 141.659902 
-L 507.6525 141.659902 
+    <path d="M 507.6525 136.920815 
+L 521.2975 136.920815 
+L 521.2975 136.5352 
+L 507.6525 136.5352 
 z
 " clip-path="url(#pf1c39b896f)" style="fill: #a5961e; stroke: #ffffff; stroke-width: 0.35; stroke-linejoin: miter"/>
    </g>
@@ -1698,10 +1698,10 @@ z
 " clip-path="url(#pf1c39b896f)" style="fill: #69965a; stroke: #ffffff; stroke-width: 0.35; stroke-linejoin: miter"/>
    </g>
    <g id="patch_80">
-    <path d="M 507.6525 141.659902 
-L 521.2975 141.659902 
-L 521.2975 139.918008 
-L 507.6525 139.918008 
+    <path d="M 507.6525 136.5352 
+L 521.2975 136.5352 
+L 521.2975 134.793306 
+L 507.6525 134.793306 
 z
 " clip-path="url(#pf1c39b896f)" style="fill: #69965a; stroke: #ffffff; stroke-width: 0.35; stroke-linejoin: miter"/>
    </g>
@@ -1826,10 +1826,10 @@ z
 " clip-path="url(#pf1c39b896f)" style="fill: #784b87; stroke: #ffffff; stroke-width: 0.35; stroke-linejoin: miter"/>
    </g>
    <g id="patch_96">
-    <path d="M 507.6525 139.918008 
-L 521.2975 139.918008 
-L 521.2975 136.838138 
-L 507.6525 136.838138 
+    <path d="M 507.6525 134.793306 
+L 521.2975 134.793306 
+L 521.2975 131.713435 
+L 507.6525 131.713435 
 z
 " clip-path="url(#pf1c39b896f)" style="fill: #784b87; stroke: #ffffff; stroke-width: 0.35; stroke-linejoin: miter"/>
    </g>
@@ -1954,10 +1954,10 @@ z
 " clip-path="url(#pf1c39b896f)" style="fill: #2d693c; stroke: #ffffff; stroke-width: 0.35; stroke-linejoin: miter"/>
    </g>
    <g id="patch_112">
-    <path d="M 507.6525 136.838138 
-L 521.2975 136.838138 
-L 521.2975 136.838138 
-L 507.6525 136.838138 
+    <path d="M 507.6525 131.713435 
+L 521.2975 131.713435 
+L 521.2975 131.713435 
+L 507.6525 131.713435 
 z
 " clip-path="url(#pf1c39b896f)" style="fill: #2d693c; stroke: #ffffff; stroke-width: 0.35; stroke-linejoin: miter"/>
    </g>
@@ -2082,10 +2082,10 @@ z
 " clip-path="url(#pf1c39b896f)" style="fill: #a587d2; stroke: #ffffff; stroke-width: 0.35; stroke-linejoin: miter"/>
    </g>
    <g id="patch_128">
-    <path d="M 507.6525 136.838138 
-L 521.2975 136.838138 
-L 521.2975 136.838138 
-L 507.6525 136.838138 
+    <path d="M 507.6525 131.713435 
+L 521.2975 131.713435 
+L 521.2975 131.713435 
+L 507.6525 131.713435 
 z
 " clip-path="url(#pf1c39b896f)" style="fill: #a587d2; stroke: #ffffff; stroke-width: 0.35; stroke-linejoin: miter"/>
    </g>
@@ -2210,10 +2210,10 @@ z
 " clip-path="url(#pf1c39b896f)" style="fill: #964b00; stroke: #ffffff; stroke-width: 0.35; stroke-linejoin: miter"/>
    </g>
    <g id="patch_144">
-    <path d="M 507.6525 136.838138 
-L 521.2975 136.838138 
-L 521.2975 127.813108 
-L 507.6525 127.813108 
+    <path d="M 507.6525 131.713435 
+L 521.2975 131.713435 
+L 521.2975 122.688405 
+L 507.6525 122.688405 
 z
 " clip-path="url(#pf1c39b896f)" style="fill: #964b00; stroke: #ffffff; stroke-width: 0.35; stroke-linejoin: miter"/>
    </g>
@@ -2338,10 +2338,10 @@ z
 " clip-path="url(#pf1c39b896f)" style="fill: #6e6e6e; stroke: #ffffff; stroke-width: 0.35; stroke-linejoin: miter"/>
    </g>
    <g id="patch_160">
-    <path d="M 507.6525 127.813108 
-L 521.2975 127.813108 
-L 521.2975 126.655127 
-L 507.6525 126.655127 
+    <path d="M 507.6525 122.688405 
+L 521.2975 122.688405 
+L 521.2975 121.530425 
+L 507.6525 121.530425 
 z
 " clip-path="url(#pf1c39b896f)" style="fill: #6e6e6e; stroke: #ffffff; stroke-width: 0.35; stroke-linejoin: miter"/>
    </g>
@@ -2502,7 +2502,7 @@ z
    </g>
    <g id="text_38">
     <!-- 1.6M -->
-    <g style="fill: #595959" transform="translate(503.435938 122.493018) scale(0.09 -0.09)">
+    <g style="fill: #595959" transform="translate(503.435938 117.368315) scale(0.09 -0.09)">
      <use xlink:href="#DejaVuSans-14"/>
      <use xlink:href="#DejaVuSans-11" transform="translate(63.625 0)"/>
      <use xlink:href="#DejaVuSans-19" transform="translate(95.40625 0)"/>
@@ -3246,7 +3246,7 @@ z
    </g>
   </g>
   <g id="text_51">
-   <!-- Data: Wikipedia contributors, CC BY-SA 4.0, launches through 19 December 2026. -->
+   <!-- Data: Wikipedia contributors, CC BY-SA 4.0, launches through 21 December 2026. -->
    <g style="fill: #595959" transform="translate(5.4 406.465629) scale(0.09 -0.09)">
     <defs>
      <path id="DejaVuSans-1d" d="M 750 794 
@@ -3384,8 +3384,8 @@ z
     <use xlink:href="#DejaVuSans-4a" transform="translate(2949 0)"/>
     <use xlink:href="#DejaVuSans-4b" transform="translate(3012.484375 0)"/>
     <use xlink:href="#DejaVuSans-3" transform="translate(3075.859375 0)"/>
-    <use xlink:href="#DejaVuSans-14" transform="translate(3107.640625 0)"/>
-    <use xlink:href="#DejaVuSans-1c" transform="translate(3171.265625 0)"/>
+    <use xlink:href="#DejaVuSans-15" transform="translate(3107.640625 0)"/>
+    <use xlink:href="#DejaVuSans-14" transform="translate(3171.265625 0)"/>
     <use xlink:href="#DejaVuSans-3" transform="translate(3234.890625 0)"/>
     <use xlink:href="#DejaVuSans-27" transform="translate(3266.671875 0)"/>
     <use xlink:href="#DejaVuSans-48" transform="translate(3343.671875 0)"/>
@@ -3511,7 +3511,7 @@ z
     <use xlink:href="#DejaVuSans-4a" transform="translate(3386.890625 0)"/>
     <use xlink:href="#DejaVuSans-f" transform="translate(3450.375 0)"/>
    </g>
-   <!-- including 28 of 139 in 2026 and 15 of 167 in 2025. -->
+   <!-- including 28 of 140 in 2026 and 15 of 167 in 2025. -->
    <g style="fill: #595959" transform="translate(5.4 428.070551) scale(0.09 -0.09)">
     <use xlink:href="#DejaVuSans-4c"/>
     <use xlink:href="#DejaVuSans-51" transform="translate(27.78125 0)"/>
@@ -3530,8 +3530,8 @@ z
     <use xlink:href="#DejaVuSans-49" transform="translate(707.421875 0)"/>
     <use xlink:href="#DejaVuSans-3" transform="translate(742.625 0)"/>
     <use xlink:href="#DejaVuSans-14" transform="translate(774.40625 0)"/>
-    <use xlink:href="#DejaVuSans-16" transform="translate(838.03125 0)"/>
-    <use xlink:href="#DejaVuSans-1c" transform="translate(901.65625 0)"/>
+    <use xlink:href="#DejaVuSans-17" transform="translate(838.03125 0)"/>
+    <use xlink:href="#DejaVuSans-13" transform="translate(901.65625 0)"/>
     <use xlink:href="#DejaVuSans-3" transform="translate(965.28125 0)"/>
     <use xlink:href="#DejaVuSans-4c" transform="translate(997.0625 0)"/>
     <use xlink:href="#DejaVuSans-51" transform="translate(1024.84375 0)"/>
