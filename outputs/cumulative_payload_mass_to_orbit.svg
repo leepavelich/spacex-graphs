@@ -3,7 +3,7 @@
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="540pt" height="446.4pt" viewBox="0 0 540 446.4" xmlns="http://www.w3.org/2000/svg" version="1.1" role="img" aria-labelledby="chart-title chart-desc">
  <title id="chart-title">SpaceX Cumulative Payload Mass Launched by Year</title>
- <desc id="chart-desc">Line chart of the cumulative payload mass SpaceX launched over each year from 2017 to 2026, one line per year on a shared calendar. Year-end totals: 2025 2,190,555 kg, 2024 1,656,798 kg, 2023 1,168,570 kg. 2026 reached 1,624,496 kg by 23 December. Data: Wikipedia contributors, CC BY-SA 4.0, launches through 21 December 2026.
+ <desc id="chart-desc">Line chart of the cumulative payload mass SpaceX launched over each year from 2017 to 2026, one line per year on a shared calendar. Year-end totals: 2025 2,190,555 kg, 2024 1,656,798 kg, 2023 1,168,570 kg. 2026 reached 1,624,496 kg by 24 December. Data: Wikipedia contributors, CC BY-SA 4.0, launches through 21 December 2026.
 73 successful launches with no reported payload mass count as 0 kg,
 including 28 of 140 in 2026 and 15 of 167 in 2025. Ticks mark these launches.</desc>
  <style type="text/css">
@@ -2390,8 +2390,8 @@ L 460.312467 132.211859
 L 460.312467 131.528427 
 L 475.193316 131.528427 
 L 475.193316 125.657224 
-L 477.319151 125.657224 
-L 477.319151 125.657224 
+L 478.382069 125.657224 
+L 478.382069 125.657224 
 " clip-path="url(#pdb74134d31)" style="fill: none; stroke: #e34948; stroke-width: 2.2; stroke-linecap: square"/>
    </g>
    <g id="patch_1">
@@ -2429,7 +2429,7 @@ z
 " style="stroke: #e34948"/>
     </defs>
     <g clip-path="url(#pdb74134d31)">
-     <use xlink:href="#mf98ab1bdb6" x="477.319151" y="125.657224" style="fill: #e34948; stroke: #e34948"/>
+     <use xlink:href="#mf98ab1bdb6" x="478.382069" y="125.657224" style="fill: #e34948; stroke: #e34948"/>
     </g>
    </g>
    <g id="patch_5">

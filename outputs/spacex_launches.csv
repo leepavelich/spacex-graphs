@@ -716,7 +716,7 @@ Date,Time (UTC),Year,Vehicle,Payload,Payload Mass (kg),Orbit,Orbit Category,Outc
 2026-09-17,01:07:00,2026,Falcon 9,USSF-259 (SBST TH-1) (17 Starshield satellites),,Polar LEO,LEO (Other),Success,0
 2026-09-20,01:47:00,2026,Falcon 9,Starlink: Group 15-27,15525,LEO,LEO (Starlink),Success,15525
 2026-09-26,14:00:00,2026,Falcon 9,"USSF-385 (""R-3"") (23 Starshield satellites)",,LEO,LEO (Other),Success,0
-2026-09-28,12:48:00,2026,Block 3 Starship,Starlink Group 31-1,44000,LEO,LEO (Starlink),Success,44000
+2026-09-28,12:48:00,2026,Block 3 Starship,Starlink Group 31-1 (26 satellites),44000,LEO,LEO (Starlink),Success,44000
 2026-10-01,15:10:00,2026,Falcon 9,Crew-13 (Crew Dragon C213-2 Grace),13000,LEO (ISS),LEO (Other),Success,13000
 2026-10-01,18:32:00,2026,Falcon 9,Transporter-18 (130 payloads smallsat rideshare),,SSO,SSO (Other),Success,0
 2026-10-02,03:54:00,2026,Falcon Heavy,NROL-97,,Classified,Other,Success,0
@@ -730,7 +730,7 @@ Date,Time (UTC),Year,Vehicle,Payload,Payload Mass (kg),Orbit,Orbit Category,Outc
 2026-10-31,04:04:00,2026,Falcon 9,Starlink: Group 15-18,15525,LEO,LEO (Starlink),Success,15525
 2026-11-07,00:48:00,2026,Falcon 9,"USSF-432 (""R-4"") (23 Starshield satellites)",,LEO,LEO (Other),Success,0
 2026-11-12,04:36:00,2026,Falcon 9,"USSF-627 (""R-5"") (23 Starshield satellites)",,LEO,LEO (Other),Success,0
-2026-11-13,22:47:00,2026,Block 3 Starship,Starlink Group 31-2,44000,LEO,LEO (Starlink),Success,44000
+2026-11-13,22:47:00,2026,Block 3 Starship,Starlink Group 31-2 (26 satellites),44000,LEO,LEO (Starlink),Success,44000
 2026-11-21,04:20:00,2026,Falcon 9,"USSF-317 (""R-6"") (23 Starshield satellites)",,LEO,LEO (Other),Success,0
 2026-11-22,12:23:00,2026,Falcon 9,NROL-136 (8 Starshield satellites),,LEO,LEO (Other),Success,0
 2026-11-24,16:08:00,2026,Falcon 9,USSF-266 (TH-3) (17 Starshield satellites),,Polar LEO,LEO (Other),Success,0
@@ -743,4 +743,4 @@ Date,Time (UTC),Year,Vehicle,Payload,Payload Mass (kg),Orbit,Orbit Category,Outc
 2026-12-14,02:10:00,2026,Falcon 9,"USSF-321 (""TH-4"") (17 Starshield satellites)",,Polar LEO,LEO (Other),Success,0
 2026-12-17,06:19:00,2026,Falcon 9,"USSF-491 (""R-8"") (23 Starshield satellites)",,LEO,LEO (Other),Success,0
 2026-12-19,11:18:00,2026,Falcon 9,LeoSat × 24 (LF-04),,LEO,LEO (Other),Success,0
-2026-12-21,21:14:00,2026,Block 3 Starship,Starlink Group 31-3,40600,LEO,LEO (Starlink),Success,40600
+2026-12-21,21:14:00,2026,Block 3 Starship,Starlink Group 31-3 (24 satellites),40600,LEO,LEO (Starlink),Success,40600
