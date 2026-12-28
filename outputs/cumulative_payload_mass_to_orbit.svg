@@ -3,7 +3,7 @@
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="540pt" height="446.4pt" viewBox="0 0 540 446.4" xmlns="http://www.w3.org/2000/svg" version="1.1" role="img" aria-labelledby="chart-title chart-desc">
  <title id="chart-title">SpaceX Cumulative Payload Mass Launched by Year</title>
- <desc id="chart-desc">Line chart of the cumulative payload mass SpaceX launched over each year from 2017 to 2026, one line per year on a shared calendar. Year-end totals: 2025 2,190,555 kg, 2024 1,656,798 kg, 2023 1,168,570 kg. 2026 reached 1,640,021 kg by 27 December. Data: Wikipedia contributors, CC BY-SA 4.0, launches through 26 December 2026.
+ <desc id="chart-desc">Line chart of the cumulative payload mass SpaceX launched over each year from 2017 to 2026, one line per year on a shared calendar. Year-end totals: 2025 2,190,555 kg, 2024 1,656,798 kg, 2023 1,168,570 kg. 2026 reached 1,640,021 kg by 28 December. Data: Wikipedia contributors, CC BY-SA 4.0, launches through 26 December 2026.
 73 successful launches with no reported payload mass count as 0 kg,
 including 28 of 141 in 2026 and 15 of 167 in 2025. Ticks mark these launches.</desc>
  <style type="text/css">
@@ -15,6 +15,12 @@ including 28 of 141 in 2026 and 15 of 167 in 2025. Ticks mark these launches.</d
   [style*="stroke: #000000"] { stroke: #9ca3af !important }
   [style*="stroke: #b0b0b0"] { stroke: #30363d !important }
   [style*="stroke: #ffffff"] { stroke: #0d1117 !important }
+  [style*="fill: #15191e"] { fill: #e6edf3 !important }
+  [style*="stroke: #15191e"] { stroke: #e6edf3 !important }
+  [style*="fill: #0059e6"] { fill: #75abff !important }
+  [style*="stroke: #0059e6"] { stroke: #75abff !important }
+  [style*="fill: #60656d"] { fill: #a5adb7 !important }
+  [style*="stroke: #60656d"] { stroke: #a5adb7 !important }
   [style*="fill: #5a5ab4"] { fill: #5e5eb6 !important }
   [style*="stroke: #5a5ab4"] { stroke: #5e5eb6 !important }
   [style*="fill: #784b87"] { fill: #81588e !important }
@@ -2392,8 +2398,8 @@ L 475.193316 131.528427
 L 475.193316 125.657224 
 L 480.507905 125.657224 
 L 480.507905 123.412139 
-L 481.570822 123.412139 
-L 481.570822 123.412139 
+L 482.63374 123.412139 
+L 482.63374 123.412139 
 " clip-path="url(#pdb74134d31)" style="fill: none; stroke: #e34948; stroke-width: 2.2; stroke-linecap: square"/>
    </g>
    <g id="patch_1">
@@ -2431,7 +2437,7 @@ z
 " style="stroke: #e34948"/>
     </defs>
     <g clip-path="url(#pdb74134d31)">
-     <use xlink:href="#mf98ab1bdb6" x="481.570822" y="123.412139" style="fill: #e34948; stroke: #e34948"/>
+     <use xlink:href="#mf98ab1bdb6" x="482.63374" y="123.412139" style="fill: #e34948; stroke: #e34948"/>
     </g>
    </g>
    <g id="patch_5">

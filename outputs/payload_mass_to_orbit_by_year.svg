@@ -16,6 +16,12 @@ including 28 of 141 in 2026 and 15 of 167 in 2025.
   [style*="stroke: #000000"] { stroke: #9ca3af !important }
   [style*="stroke: #b0b0b0"] { stroke: #30363d !important }
   [style*="stroke: #ffffff"] { stroke: #0d1117 !important }
+  [style*="fill: #15191e"] { fill: #e6edf3 !important }
+  [style*="stroke: #15191e"] { stroke: #e6edf3 !important }
+  [style*="fill: #0059e6"] { fill: #75abff !important }
+  [style*="stroke: #0059e6"] { stroke: #75abff !important }
+  [style*="fill: #60656d"] { fill: #a5adb7 !important }
+  [style*="stroke: #60656d"] { stroke: #a5adb7 !important }
   [style*="fill: #5a5ab4"] { fill: #5e5eb6 !important }
   [style*="stroke: #5a5ab4"] { stroke: #5e5eb6 !important }
   [style*="fill: #784b87"] { fill: #81588e !important }
