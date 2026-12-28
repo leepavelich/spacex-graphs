@@ -118,6 +118,7 @@ def _save_svg(fig: Figure, path: str, description: str) -> None:
 # by name, so they must stay stable
 BY_YEAR_SVG = "payload_mass_to_orbit_by_year.svg"
 CUMULATIVE_SVG = "cumulative_payload_mass_to_orbit.svg"
+CAPACITY_SVG = "starlink_capacity.svg"
 LAUNCHES_CSV = "spacex_launches.csv"
 
 _CSV_DATE = "Date"

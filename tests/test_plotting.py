@@ -184,6 +184,9 @@ class TestDarkPalette(unittest.TestCase):
         *ORBIT_COLORS.values(),
         *plotting.YEAR_COLORS,
         plotting.OLDER_YEARS_COLOR,
+        plotting.FALCON_COLOR,
+        plotting.STARSHIP_COLOR,
+        plotting.TOTAL_COLOR,
     )
 
     BACKGROUNDS = (BACKGROUND, plotting.DARK_LEGEND_COLOR)

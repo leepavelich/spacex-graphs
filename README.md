@@ -1,10 +1,10 @@
-# SpaceX Payload Mass Graphs
+# SpaceX Payload Mass and Starlink Capacity
 
-This project contains a Python script that fetches data about SpaceX launches from Wikipedia, analyzes the payload mass launched to different destinations over the years, and provides a cumulative sum of the payload mass launched. Suborbital flights, such as Starship test flights carrying Starlink simulators, count as launched mass under the Transatmospheric category.
+This project uses Wikipedia launch records to chart SpaceX payload mass by year and destination and estimate how much Starlink downlink capacity Falcon 9 and Starship have launched since January 1, 2025. Suborbital flights, such as Starship test flights carrying Starlink simulators, count as launched mass under the Transatmospheric category.
 
 The scraper reads Wikipedia's year-specific Falcon launch archives as well as the current Falcon and Starship launch pages. The graphs and CSV are derived from those pages, written by Wikipedia contributors and licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
-Wikipedia gives no payload mass for some launches, mostly classified ones, and the graphs count those as 0 kg. Treat each total as a lower bound, and compare years with care: some years have more unknown masses than others. On the cumulative chart, a tick crosses the line at each launch without a reported mass, so a flat stretch full of ticks is missing data rather than launches. The bar chart puts an asterisk on years where more than 10% of successful launches have no reported mass. The caption under each chart gives the number for the latest two years.
+Wikipedia gives no payload mass for some launches, mostly classified ones, and the mass charts count those as 0 kg. Treat each total as a lower bound, and compare years with care: some years have more unknown masses than others. On the cumulative chart, a tick crosses the line at each launch without a reported mass, so a flat stretch full of ticks is missing data rather than launches. The bar chart puts an asterisk on years where more than 10% of successful launches have no reported mass. The caption under each chart gives the number for the latest two years.
 
 ## Payload Mass Launched by Year and Destination
 
@@ -13,6 +13,23 @@ Wikipedia gives no payload mass for some launches, mostly classified ones, and t
 ## Cumulative Payload Mass Launched (2017 onwards)
 
 ![Cumulative Payload Mass Launched](outputs/cumulative_payload_mass_to_orbit.svg)
+
+## Starlink capacity added since the start of 2025
+
+![Cumulative Starlink downlink capacity launched by Falcon 9 and Starship](outputs/starlink_capacity.svg)
+
+The chart starts at zero on January 1, 2025 and extends through the current UTC day. Each step adds the estimated downlink capacity of a successful Starlink launch to low Earth or sun-synchronous orbit. The blue band shows Starship’s contribution to the total. The chart excludes simulators and suborbital tests.
+
+### Capacity assumptions
+
+| Launch vehicle | Assumed satellite | Downlink per satellite |
+| --- | --- | ---: |
+| Falcon 9 | Starlink V2 Mini, including direct-to-cell variants | [96 Gbps](https://www.rvmobileinternet.com/2025-satellite-mobile-internet-update-starlink-kuiper-direct-to-cellular-and-more/) |
+| Starship | Starlink V3 | [1 Tbps](https://starlink.com/ls/updates/starlink-version-3-satellites) |
+
+The chart multiplies each batch’s satellite count by the rate above. It counts capacity at launch and never subtracts retired satellites, so the total measures what SpaceX has launched. Actual network throughput depends on which satellites are in service and how much traffic they carry.
+
+Satellite counts come from Wikipedia’s launch descriptions or payload names. If a dedicated Falcon 9 flight has no count, the chart assumes **575 kg per satellite** and accepts only exact multiples. It never infers counts from combined rideshare mass. The chart caption and run log flag any launches omitted for lack of a count. See [rideshare counts and rounding](outputs/README.md#starlink-capacity).
 
 ## Running with Docker (recommended)
 
@@ -54,15 +71,16 @@ python3 graphs.py --output
 
 ## Outputs
 
-With `--output`, the script writes three files to `outputs/`:
+With `--output`, the script writes four files to `outputs/`:
 
 - `payload_mass_to_orbit_by_year.svg`: a stacked bar chart of payload mass launched to each destination by year
 - `cumulative_payload_mass_to_orbit.svg`: a line chart of cumulative payload mass launched, from 2017 onwards
-- `spacex_launches.csv`: every parsed launch, with its raw and categorized orbit and its outcome. `Payload Mass (kg)` is the mass Wikipedia reports, blank when unknown or classified. `Counted Mass (kg)` is what the graphs sum, which is 0 for failed launches and for launches whose mass is unknown.
+- `starlink_capacity.svg`: a step chart of estimated cumulative Starlink downlink capacity in Tbps since January 1, 2025, by vehicle and in total
+- `spacex_launches.csv`: every parsed launch, with its raw and categorized orbit and its outcome. `Payload Mass (kg)` is the mass Wikipedia reports, blank when unknown or classified. `Counted Mass (kg)` is what the mass charts sum, which is 0 for failed launches and for launches whose mass is unknown.
 
-Both generated SVGs set `role="img"` and use `aria-labelledby` to point to a `<title>` and a `<desc>` for screen readers. They switch to a dark palette automatically when the viewer matches `prefers-color-scheme: dark`. The cumulative chart labels highlighted years directly and uses a shared 366-day leap-year x-axis so the same calendar dates line up in leap and common years.
+All three SVGs set `role="img"` and use `aria-labelledby` to point to a `<title>` and a `<desc>` for screen readers. They switch to a dark palette automatically when the viewer matches `prefers-color-scheme: dark`. The cumulative chart labels highlighted years directly and uses a shared 366-day leap-year x-axis so the same calendar dates line up in leap and common years.
 
-Downloaded pages are cached in `.cache/`. The script asks Wikipedia for updates without re-downloading unchanged pages. Every run with `--output` writes all three files again. The same launch data, UTC date, code, and libraries give byte-identical files, so Git shows a change only when there is one.
+Downloaded pages are cached in `.cache/`. The script asks Wikipedia for updates without re-downloading unchanged pages. Every run with `--output` writes all four files again. The same launch data, UTC date, code, and libraries give byte-identical files, so Git shows a change only when there is one.
 
 The run exits with code 1 and does not publish when any of these checks fails.
 

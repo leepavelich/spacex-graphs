@@ -348,6 +348,7 @@ OUTPUT_FILES = [
     "cumulative_payload_mass_to_orbit.svg",
     "payload_mass_to_orbit_by_year.svg",
     "spacex_launches.csv",
+    "starlink_capacity.svg",
 ]
 
 
@@ -382,6 +383,27 @@ class TestRun(unittest.TestCase):
             return []
         return sorted(os.listdir(self.output_dir))
 
+    def test_missing_starlink_count_warns_but_keeps_the_launch_in_the_csv(self):
+        self.records = [
+            LaunchRecord(
+                2025,
+                "LEO",
+                "Starlink: Group 6-71",
+                17500,
+                datetime.datetime(2025, 1, 6),
+                "Falcon 9",
+            )
+        ]
+        with self.assertLogs(cli.logger, level="WARNING") as logs:
+            self._run()
+        self.assertIn(
+            "Starlink capacity chart omitted launches with unknown satellite counts: 1",
+            logs.output[0],
+        )
+        self.assertEqual(len(output.published_launches(self.output_dir)), 1)
+        svg = pathlib.Path(self.output_dir, output.CAPACITY_SVG).read_text()
+        self.assertIn("Launches omitted for unknown satellite counts: 1", svg)
+
     def test_first_save_writes_all_outputs(self):
         existing_figures = plt.get_fignums()
         self._run()
@@ -395,7 +417,7 @@ class TestRun(unittest.TestCase):
         paths = [os.path.join(self.output_dir, name) for name in OUTPUT_FILES]
         before = [pathlib.Path(path).read_bytes() for path in paths]
         svgs = [path for path in paths if path.endswith(".svg")]
-        self.assertEqual(len(svgs), 2)
+        self.assertEqual(len(svgs), 3)
         for path in svgs:
             pathlib.Path(path).write_text("outdated", encoding="utf-8")
         self._run()
@@ -405,8 +427,8 @@ class TestRun(unittest.TestCase):
         existing_figures = plt.get_fignums()
         self._run(save_output=False)
         self.show.assert_called_once()
-        # Both charts were handed to pyplot to get windows
-        self.assertEqual(len(plt.get_fignums()), len(existing_figures) + 2)
+        # All charts were handed to pyplot to get windows
+        self.assertEqual(len(plt.get_fignums()), len(existing_figures) + 3)
         titles = {
             plt.figure(num).axes[0].get_title()
             for num in plt.get_fignums()
@@ -417,6 +439,7 @@ class TestRun(unittest.TestCase):
             {
                 "SpaceX Payload Mass Launched by Year and Destination",
                 "SpaceX Cumulative Payload Mass Launched by Year",
+                "Starlink capacity added since the start of 2025",
             },
         )
         self.assertEqual(self._outputs(), [])

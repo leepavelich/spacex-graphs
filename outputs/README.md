@@ -15,14 +15,14 @@ share adaptations under the same license.
 ## Methodology
 
 The CSV has one row per launch. It retains the payload names, reported mass,
-raw orbit, categorized orbit, and outcomes from the launch tables. Both graphs
+raw orbit, categorized orbit, and outcomes from the launch tables. Both mass charts
 sum `Counted Mass (kg)`, not `Payload Mass (kg)`.
 
 - **Unknown mass.** A launch with no reported mass has a blank `Payload Mass (kg)`
   and 0 kg counted. If only some payloads have known masses, the CSV sums
   those and leaves the others out. It does not estimate missing values, so
   yearly totals are lower bounds. Unknown masses aren't spread evenly across
-  years, so each chart's caption gives their share of the successful launches in
+  years, so each mass chart's caption gives their share of the successful launches in
   the latest launch's year and the year before. The bar chart marks years where
   they exceed 10% with an asterisk, and the cumulative chart has a tick at each.
 - **Multi-payload launches.** Rows that share a date cell via HTML `rowspan`
@@ -44,6 +44,20 @@ sum `Counted Mass (kg)`, not `Payload Mass (kg)`.
 - **Shared calendar.** The cumulative chart uses a 366-day leap-year axis.
   Common years skip February 29 so March 1 through December 31 line up
   date-for-date across leap and common years.
-- **SVG accessibility.** Both generated SVGs embed a `<title>` and `<desc>`
+- **SVG accessibility.** All three SVGs embed a `<title>` and `<desc>`
   for screen readers and automatically switch to dark styling when
   `prefers-color-scheme: dark` matches.
+
+## Starlink capacity
+
+The [capacity assumptions](../README.md#capacity-assumptions) give the per-satellite
+rates and the rules for counting satellites. Wikipedia’s launch descriptions
+often give a batch size even when the CSV only lists a group number and a
+rounded mass.
+
+Two rideshares have fallback counts if Wikipedia omits the batch size.
+[Group 17-43 carried 21 Starlinks](https://www.flightatlas.org/launches/9658-starlink-group-17-43)
+and [Group 10-50 carried 29](https://openearth.live/launch-countdown/falcon-9-block-5-starlink-group-10-50-1ef27c).
+These counts exclude the Starshield satellites and Fabships test pods.
+
+The chart sums integer Gbps before rounding each displayed total to tenths of a Tbps.

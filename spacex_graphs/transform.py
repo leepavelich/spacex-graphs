@@ -4,6 +4,7 @@ import datetime
 import re
 from collections import Counter, defaultdict
 from collections.abc import Collection, Iterable, Sequence
+from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Final, NewType
 
@@ -22,6 +23,7 @@ from spacex_graphs.config import (
     OTHER_ORBIT,
     SSO_OTHER,
     SSO_STARLINK,
+    STARLINK_CAPACITY_START,
     TRANSATMOSPHERIC,
     OrbitCategory,
 )
@@ -402,3 +404,119 @@ def cumulative_summary(frame: CumulativeFrame, today: datetime.date) -> str:
             f"{today.year} reached {_kg(finals[today.year])} by {today.day} {today:%B}."
         )
     return " ".join(parts)
+
+
+# Nominal downlink per satellite. Keep integer Gbps until the chart formats
+# the cumulative totals, since rounding every flight would introduce drift.
+_V2_MINI_GBPS: Final = 96
+_V3_GBPS: Final = 1_000
+_V2_MINI_KG: Final = 575
+
+# A rideshare's total mass need not be the mass of its Starlinks. Sources
+# for these counts are in outputs/README.md.
+_RIDESHARE_COUNTS = MappingProxyType({"17-43": 21, "10-50": 29})
+
+
+def _satellite_count(record: LaunchRecord) -> int | None:
+    """Use only counts attached to Starlink, never group IDs or co-payloads."""
+    if record.starlink_count is not None:
+        return record.starlink_count
+    payload = FOOTNOTE.sub("", record.payload).casefold()
+    group = re.search(r"\bstarlink:?\s+group\s+(\d+-\d+)\b", payload)
+    if group:
+        count = re.match(r"\s*\((\d+) satellites?\)", payload[group.end() :])
+        if count:
+            return int(count[1])
+        if group[1] in _RIDESHARE_COUNTS:
+            return _RIDESHARE_COUNTS[group[1]]
+        # Only infer a count for a dedicated Falcon flight with an exact
+        # multiple of the optimized Mini mass. V3 masses are rounded.
+        if record.vehicle == "Falcon 9" and group[0] == payload.strip():
+            satellites, remainder = divmod(record.payload_mass or 0, _V2_MINI_KG)
+            if not remainder:
+                return satellites
+    count = re.search(r"(?:^|\+\s*)(\d+) starlink\b", payload)
+    return int(count[1]) if count else None
+
+
+@dataclass(frozen=True)
+class CapacityPoint:
+    when: datetime.datetime
+    falcon_gbps: int
+    starship_gbps: int
+
+    @property
+    def total_gbps(self) -> int:
+        return self.falcon_gbps + self.starship_gbps
+
+
+@dataclass(frozen=True)
+class StarlinkCapacity:
+    """Cumulative nominal downlink, including start and end boundary points."""
+
+    points: tuple[CapacityPoint, ...]
+    omitted: int
+
+    @property
+    def launches(self) -> int:
+        return len(self.points) - 2
+
+    @property
+    def subtitle(self) -> str:
+        flights = "launch" if self.launches == 1 else "launches"
+        total = self.points[-1].total_gbps / 1000
+        return f"Estimated cumulative downlink  ·  {total:,.1f} Tbps from {self.launches} {flights}"
+
+    @property
+    def caption(self) -> str:
+        latest = self.points[-2].when
+        through = f" through {latest:%d %b %Y}" if self.launches else ""
+        source = f"Launches{through} · Wikipedia contributors, CC BY-SA 4.0"
+        rates = f"Downlink per satellite · {_V2_MINI_GBPS} Gbps on Falcon 9 and {_V3_GBPS / 1000:g} Tbps on Starship"
+        missing = (
+            f"\nLaunches omitted for unknown satellite counts: {self.omitted}."
+            if self.omitted
+            else ""
+        )
+        return f"{source}\n{rates}{missing}"
+
+    @property
+    def summary(self) -> str:
+        last = self.points[-1]
+        return (
+            f"Cumulative Starlink capacity launched from {self.points[0].when:%d %B %Y} through {last.when:%d %B %Y}. "
+            f"{self.subtitle}. Falcon 9 added {last.falcon_gbps / 1000:,.1f} Tbps "
+            f"and Starship added {last.starship_gbps / 1000:,.1f} Tbps."
+        )
+
+
+def starlink_capacity(
+    records: Iterable[LaunchRecord], today: datetime.date
+) -> StarlinkCapacity:
+    """Accumulate orbital Starlink deployments from a fixed start through today."""
+    falcon = starship = omitted = 0
+    points = [CapacityPoint(STARLINK_CAPACITY_START, 0, 0)]
+    for record in sorted(records, key=lambda r: r.launch_datetime):
+        if (
+            record.launch_datetime < STARLINK_CAPACITY_START
+            or record.launch_datetime.date() > today
+            or (
+                record.vehicle != "Falcon 9" and not record.vehicle.endswith("Starship")
+            )
+            or not launch_succeeded(record.outcome)
+            or categorize_starlink(record.payload, record.orbit)
+            not in (LEO_STARLINK, SSO_STARLINK)
+            or "simulator" in record.payload.casefold()
+        ):
+            continue
+        count = _satellite_count(record)
+        if not count:
+            omitted += 1
+            continue
+        if record.vehicle == "Falcon 9":
+            falcon += count * _V2_MINI_GBPS
+        else:
+            starship += count * _V3_GBPS
+        points.append(CapacityPoint(record.launch_datetime, falcon, starship))
+    points.append(CapacityPoint(_period_end(today.year, today), falcon, starship))
+    return StarlinkCapacity(tuple(points), omitted)
