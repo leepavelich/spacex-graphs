@@ -1,0 +1,58 @@
+spacex_graphs/plotting.py
+  s_ddd82e893769ec::t_5475384e12df1e 114,642,655,715
+  s_ddd82e893769ec::t_f61b7cf004c3ce 638,671-709,770-805
+  s_ddd82e893769ec::t_016bc7a363b181 45,112-113,115,122-124
+  s_ddd82e893769ec::t_d3edefde3f8923 9,632-637,658,663,666,669-670,710-714,716-769,806-820
+tests/test_capacity.py
+  s_ddd82e893769ec::t_3d9fb92bd88f05 7,165
+  s_ddd82e893769ec::t_17730e8480a97c 183
+  s_ddd82e893769ec::t_5475384e12df1e 1-6,8-40,42-50,52-53,55-156,158-164,167-182,184-187
+  s_ddd82e893769ec::t_a61e5099e99be8 41,51,54,157,166
+spacex_graphs/output.py
+  s_ddd82e893769ec::t_016bc7a363b181 121
+tests/test_plotting.py
+  s_ddd82e893769ec::t_5475384e12df1e 187-189
+README.md
+  s_ddd82e893769ec::t_da05bebc548736 1,7,18-20,33,74,79,81,83
+  s_ddd82e893769ec::t_e233de25bd2c5d 3,17,21-32,78
+spacex_graphs/cli.py
+  s_ddd82e893769ec::t_016bc7a363b181 147-149,151-152,167,178,251
+  s_ddd82e893769ec::t_72c1d187530f8a 150
+spacex_graphs/transform.py
+  s_ddd82e893769ec::t_964d5b4f5227aa 7,407-415,417-421,424-437,439-456,458-467,469-474,476-486,488-495,497,499-500,502,506-518,520-521
+  s_ddd82e893769ec::t_5475384e12df1e 438,457,503-505,519,522
+  s_ddd82e893769ec::t_f61b7cf004c3ce 26,422-423,487,496,498,501
+  s_ddd82e893769ec::t_c83db27c21879d 416,468,475
+outputs/README.md
+  s_ddd82e893769ec::t_da05bebc548736 18,25,47,50-52,57-63
+  s_ddd82e893769ec::t_ad87c0b5fe03c3 53-56
+spacex_graphs/config.py
+  s_ddd82e893769ec::t_f61b7cf004c3ce 95-97
+spacex_graphs/parsing.py
+  s_ddd82e893769ec::t_f61b7cf004c3ce 38,404,411-412,418-420,426,429,576,580-589
+tests/test_cli.py
+  s_ddd82e893769ec::t_f61b7cf004c3ce 442
+  s_ddd82e893769ec::t_13c7d6432e18bc 351,386-406,420,430-431
+tests/test_output.py
+  s_ddd82e893769ec::t_5475384e12df1e 59-68,72,77
+  s_ddd82e893769ec::t_f61b7cf004c3ce 214
+  s_ddd82e893769ec::t_cecadd91a5b149 80,90,97,231-234,303-305,385-387,415-420
+tests/test_real_html.py
+  s_ddd82e893769ec::t_cea553d40e4d27 25-38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "ef9834f7504c81b76210a79f5d607e6dc5b8b51e",
+  "prompts": {},
+  "sessions": {
+    "s_ddd82e893769ec": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ba7c-f937-79d2-9f2b-a348669da457",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Lee Pavelich <leepavelich@gmail.com>"
+    }
+  }
+}
