@@ -92,6 +92,9 @@ MAX_UNRECOGNIZED_ORBITS: Final = 5
 # successful launches have no reported mass
 MARK_UNREPORTED_MASS_ABOVE: Final = 0.1
 
+# Fixed origin for the capacity chart. Only its right edge advances with time.
+STARLINK_CAPACITY_START: Final = datetime.datetime(2025, 1, 1)
+
 # The cumulative graph only shows years from this one onwards
 MIN_CUMULATIVE_YEAR: Final = 2017
 

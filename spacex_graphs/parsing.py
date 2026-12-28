@@ -35,6 +35,7 @@ class LaunchRecord(NamedTuple):
     launch_datetime: datetime.datetime
     vehicle: str
     outcome: str = "Success"
+    starlink_count: int | None = None
 
 
 # English month names only, so the result never depends on the process locale
@@ -400,28 +401,32 @@ def _table_grid(table: Tag) -> list[list[Tag]]:
     return grid
 
 
-def _launch_rows(table: Tag) -> Iterator[list[list[Tag]]]:
+def _launch_rows(table: Tag) -> Iterator[tuple[list[list[Tag]], Tag | None]]:
     """Groups a table's data rows into launches.
 
     A row's columns are its data (td) cells, so the header (th) cell holding
     the flight number doesn't shift them. Rows that share their date cell
     through rowspan list one launch's payloads and form one group. A row whose
     first cell spans several columns, such as a launch's description, is not
-    a launch row.
+    a launch row. Keep the full-width description with the preceding launch
+    because it often gives the Starlink count missing from the payload name.
     """
     group: list[list[Tag]] = []
     for grid_row in _table_grid(table):
         cols = [cell for cell in grid_row if cell.name == "td"]
         if len(cols) < 2 or cols[0] is cols[1]:
+            if group and len(cols) >= 2 and cols[0] is cols[-1]:
+                yield group, cols[0]
+                group = []
             continue
         if group and cols[0] is group[0][0] and len(cols) == len(group[0]):
             group.append(cols)
             continue
         if group:
-            yield group
+            yield group, None
         group = [cols]
     if group:
-        yield group
+        yield group, None
 
 
 def _distinct_cell_texts(
@@ -568,10 +573,18 @@ def parse_launch_page(layout: TableLayout, content: bytes | str) -> list[LaunchR
     soup = BeautifulSoup(content, "html.parser")
     records: list[LaunchRecord] = []
     for table in soup.find_all("table", {"class": "wikitable"}):
-        for rows in _launch_rows(table):
+        for rows, description in _launch_rows(table):
             record = parse_launch(rows)
             if record is None:
                 _check_not_a_launch(rows[0], planned_columns)
-            else:
-                records.append(record)
+                continue
+            if description is not None and "starlink" in record.payload.casefold():
+                # Match the batch, never a count of the direct-to-cell subset
+                # or the number of Starshield satellites sharing the ride.
+                count = re.search(
+                    r"Launch of (\d{1,3}) Starlink\b", _cell_text(description), re.I
+                )
+                if count:
+                    record = record._replace(starlink_count=int(count[1]))
+            records.append(record)
     return records

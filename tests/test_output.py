@@ -56,16 +56,28 @@ _CHART_RECORDS = [
     )
 ]
 _TODAY = datetime.date(2027, 10, 3)
+_CHART_RECORDS.append(
+    LaunchRecord(
+        2027,
+        "LEO",
+        "Starlink: Group 10-1",
+        16675,
+        datetime.datetime(2027, 6, 1),
+        "Falcon 9",
+    )
+)
 
 
 def _render_charts(directory):
-    """Saves both real charts and returns each SVG's bytes by file name."""
+    """Saves all real charts and returns each SVG's bytes by file name."""
     df = build_dataframe(_CHART_RECORDS)
     caption = transform.chart_caption(df)
     by_year = transform.payload_mass_by_year_orbit(df)
     cumulative = transform.build_cumulative_frame(df, _TODAY)
+    capacity = transform.starlink_capacity(_CHART_RECORDS, _TODAY)
     output.save_plots(
         {
+            output.CAPACITY_SVG: plotting.plot_starlink_capacity(capacity),
             output.BY_YEAR_SVG: plotting.plot_payload_mass_to_orbit_by_year(
                 by_year, current_year=_TODAY.year, caption=caption
             ),
@@ -75,13 +87,14 @@ def _render_charts(directory):
         },
         output_dir=directory,
         descriptions={
+            output.CAPACITY_SVG: capacity.summary,
             output.BY_YEAR_SVG: transform.by_year_summary(by_year, _TODAY.year),
             output.CUMULATIVE_SVG: transform.cumulative_summary(cumulative, _TODAY),
         },
     )
     return {
         name: Path(directory, name).read_bytes()
-        for name in (output.BY_YEAR_SVG, output.CUMULATIVE_SVG)
+        for name in (output.BY_YEAR_SVG, output.CUMULATIVE_SVG, output.CAPACITY_SVG)
     }
 
 
@@ -198,6 +211,7 @@ class TestAccessibleSvg(unittest.TestCase):
 
     def test_charts_are_titled_and_described_for_screen_readers(self):
         expected_titles = {
+            output.CAPACITY_SVG: "Starlink capacity added since the start of 2025",
             output.BY_YEAR_SVG: "SpaceX Payload Mass Launched by Year and Destination",
             output.CUMULATIVE_SVG: "SpaceX Cumulative Payload Mass Launched by Year",
         }
@@ -214,6 +228,10 @@ class TestAccessibleSvg(unittest.TestCase):
                 assert desc.text is not None
                 # The chart's summary, then its caption
                 self.assertIn("2027", desc.text)
+                if name == output.CAPACITY_SVG:
+                    self.assertIn("2.8 Tbps from 1 launch.", desc.text)
+                    self.assertIn("Wikipedia contributors, CC BY-SA 4.0", desc.text)
+                    continue
                 self.assertTrue(
                     desc.text.endswith(
                         transform.chart_caption(build_dataframe(_CHART_RECORDS))
@@ -282,6 +300,9 @@ class TestAccessibleSvg(unittest.TestCase):
                         f"fill: {plotting.BACKGROUND_COLOR}", element.get("style")
                     )
                 matched = _rule_matches(root, legend)
+                if name == output.CAPACITY_SVG:
+                    self.assertFalse(matched)  # Direct labels only
+                    continue
                 self.assertEqual(len(matched), 1)
                 self.assertIn(
                     f"stroke: {plotting.LEGEND_EDGE_COLOR}", matched[0].get("style")
@@ -361,6 +382,9 @@ class TestAccessibleSvg(unittest.TestCase):
                 for element in root.iter()
                 if any(color in element.get("style", "") for color in kept)
             ]
+            if name == output.CAPACITY_SVG:
+                self.assertFalse(data_elements)  # All three colors change in dark mode
+                continue
             self.assertTrue(data_elements)
             for selectors, declarations in _dark_mode_rules():
                 matched = set(_rule_matches(root, selectors))
@@ -387,13 +411,13 @@ class TestAccessibleSvg(unittest.TestCase):
                     self.assertIn(([selector], f"{prop}: {dark} !important"), rules)
         # Each replaced color is drawn by the chart whose palette it is in, so
         # every replacement rule is exercised by a real chart
-        orbit_colors = set(plotting.ORBIT_COLORS.values())
-        year_colors = set(plotting.YEAR_COLORS)
         for light, dark in plotting.DARK_MODE_DATA_COLORS.items():
-            self.assertIn(light, orbit_colors | year_colors)
-            chart = (
-                output.BY_YEAR_SVG if light in orbit_colors else output.CUMULATIVE_SVG
-            )
+            if light in plotting.ORBIT_COLORS.values():
+                chart = output.BY_YEAR_SVG
+            elif light in plotting.YEAR_COLORS:
+                chart = output.CUMULATIVE_SVG
+            else:
+                chart = output.CAPACITY_SVG
             root = self.roots[chart]
             with self.subTest(light=light, chart=chart):
                 self.assertTrue(

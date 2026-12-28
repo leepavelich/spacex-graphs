@@ -6,6 +6,7 @@ no GUI backend and leaves nothing to close afterwards.
 """
 
 import datetime
+import math
 from collections.abc import Collection, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from types import MappingProxyType
@@ -41,6 +42,7 @@ from spacex_graphs.transform import (
     LEAP_REFERENCE_YEAR,
     Col,
     CumulativeFrame,
+    StarlinkCapacity,
     YearOrbitFrame,
     calendar_day,
 )
@@ -107,12 +109,19 @@ DARK_TEXT_COLOR: Final = "#e6edf3"
 DARK_SECONDARY_TEXT_COLOR: Final = "#9ca3af"
 DARK_GRID_COLOR: Final = "#30363d"
 
+FALCON_COLOR: Final = "#15191e"
+STARSHIP_COLOR: Final = "#0059e6"
+TOTAL_COLOR: Final = "#60656d"
+
 # Data colors with less than 3:1 contrast against the dark background or the
 # dark legend, and the lighter shades that replace them there. The dark
 # palettes keep the same separation under simulated color vision deficiencies
 # as the light ones, which the tests check.
 DARK_MODE_DATA_COLORS: Final[Mapping[str, str]] = MappingProxyType(
     {
+        FALCON_COLOR: DARK_TEXT_COLOR,
+        STARSHIP_COLOR: "#75abff",
+        TOTAL_COLOR: "#a5adb7",
         "#5a5ab4": "#5e5eb6",  # SSO (Starlink) indigo, a shade lighter
         "#784b87": "#81588e",  # GTO/GEO plum, a shade lighter
         "#2d693c": "#38c75c",  # BLT forest green -> bright green
@@ -620,12 +629,17 @@ def _label_line_ends(
     ]
 
 
-def _spread_labels(fig: Figure, ax: Axes, labels: Sequence[Annotation]) -> None:
+def _spread_labels(
+    fig: Figure,
+    ax: Axes,
+    labels: Sequence[Annotation],
+    *,
+    spacing: float = _END_LABEL_SPACING,
+) -> None:
     """Nudges the direct labels apart vertically so that none overlap, while
     keeping every label within the axes' height.
 
-    labels are newest first, and of two lines ending level, the newer
-    year's label goes above the older's.
+    On ties the earlier label goes above the later one.
     """
     if not labels:
         return
@@ -638,17 +652,169 @@ def _spread_labels(fig: Figure, ax: Axes, labels: Sequence[Annotation]) -> None:
         (ax.transData.transform((0, label.xy[1]))[1] - bottom) * points_per_pixel
         for label in labels
     ]
-    # Bottom to top; on a tie, the older (later in labels) goes below
+    # Bottom to top; on a tie, the later label goes below
     order = sorted(range(len(labels)), key=lambda i: (wanted[i], -i))
     placed = [wanted[i] for i in order]
-    half = _END_LABEL_SPACING / 2
+    half = spacing / 2
     # Push labels up from the bottom so each clears the one below it, then
     # down from the top so none ends up above the axes
     placed[0] = max(placed[0], half)
     for k in range(1, len(placed)):
-        placed[k] = max(placed[k], placed[k - 1] + _END_LABEL_SPACING)
+        placed[k] = max(placed[k], placed[k - 1] + spacing)
     placed[-1] = min(placed[-1], height - half)
     for k in range(len(placed) - 2, -1, -1):
-        placed[k] = min(placed[k], placed[k + 1] - _END_LABEL_SPACING)
+        placed[k] = min(placed[k], placed[k + 1] - spacing)
     for k, i in enumerate(order):
         labels[i].xyann = (_END_LABEL_OFFSET, placed[k] - wanted[i])
+
+
+def _capacity_calendar(
+    ax: Axes, start: datetime.datetime, end: datetime.datetime
+) -> None:
+    """Keep January ticks anchored to the start as the time span grows."""
+    months = (end.year - start.year) * 12 + end.month
+    # At most twelve labels. After a decade, label only every few years.
+    stride = next(
+        (n for n in (1, 2, 3, 6, 12) if months <= 12 * n), 12 * math.ceil(months / 144)
+    )
+    ticks = [
+        datetime.datetime(start.year + i // 12, i % 12 + 1, 1)
+        for i in range(0, months, stride)
+    ]
+    ax.set_xticks(
+        [(t - start).days for t in ticks],
+        [t.strftime("%b") if t.month != 1 else str(t.year) for t in ticks],
+    )
+    ax.set_xlim(0, max(1, (end - start).total_seconds() / 86400))
+
+
+def plot_starlink_capacity(capacity: StarlinkCapacity) -> Figure:
+    """Show the two vehicles' running totals and the sum as post-launch steps."""
+    with chart_style():
+        start = capacity.points[0].when
+        title = f"Starlink capacity added since the start of {start.year}"
+        fig, ax = create_figure(title, "", size=(FIGURE_SIZE[0], 4.6), grid_axis="y")
+        ax.set_title(title, fontsize=16, weight="bold", x=0, ha="left", pad=24)
+        ax.text(
+            0,
+            1.035,
+            capacity.subtitle,
+            transform=ax.transAxes,
+            fontsize=FONT_SIZE,
+            color=SECONDARY_TEXT_COLOR,
+        )
+        ax.spines[:].set_visible(False)
+        ax.tick_params(length=0, labelsize=SMALL_FONT_SIZE, pad=6)
+        ax.grid(axis="y", alpha=0.45, linewidth=0.6)
+        _capacity_calendar(ax, start, capacity.points[-1].when)
+        ax.yaxis.set_major_formatter(FuncFormatter(lambda y, _: f"{y:g}"))
+        if not capacity.launches:
+            ax.set_yticks([])
+            _show_no_data(ax)
+            _finish(fig, capacity.caption)
+            fig.texts[0].set_x(ax.get_position().x0)
+            return fig
+
+        days = [(p.when - start).total_seconds() / 86400 for p in capacity.points]
+        falcon = np.array([p.falcon_gbps for p in capacity.points]) / 1000
+        starship = np.array([p.starship_gbps for p in capacity.points]) / 1000
+        total = np.array([p.total_gbps for p in capacity.points]) / 1000
+        # One midline leaves the direct labels clear. Round the upper tick
+        # outward to an even number of units so the midpoint stays readable.
+        unit = 10 ** (math.floor(math.log10(total[-1])) - 1)
+        middle = math.ceil(total[-1] * 0.54 / unit) * unit
+        ax.set_yticks([0, middle, 2 * middle])
+        ax.get_ygridlines()[-1].set_visible(False)
+        ax.set_ylim(0, max(total[-1] * 1.24, 2 * middle))
+        ax.fill_between(
+            days, 0, falcon, step="post", color=FALCON_COLOR, alpha=0.08, linewidth=0
+        )
+        ax.fill_between(
+            days,
+            falcon,
+            total,
+            step="post",
+            color=STARSHIP_COLOR,
+            alpha=0.18,
+            linewidth=0,
+        )
+        series = [
+            ("Total", total, TOTAL_COLOR),
+            ("Falcon 9", falcon, FALCON_COLOR),
+            ("Starship", starship, STARSHIP_COLOR),
+        ]
+        for name, values, color in series:
+            ax.step(
+                days,
+                values,
+                where="post",
+                color=color,
+                label=name,
+                linewidth=1.3 if name == "Total" else 1.8,
+                clip_on=False,
+            )
+            ax.scatter(days[-1], values[-1], s=22, color=color, zorder=3, clip_on=False)
+        _finish(fig, capacity.caption)
+        fig.texts[0].set_x(ax.get_position().x0)
+        _capacity_labels(
+            fig,
+            ax,
+            days[-1],
+            [(name, values[-1], color) for name, values, color in series],
+        )
+        return fig
+
+
+def _capacity_labels(
+    fig: Figure, ax: Axes, day: float, ends: list[tuple[str, float, str]]
+) -> None:
+    """Place labels beside the last point, leaving room for ties."""
+    paths = [_drawn_path(line) for line in ax.lines]
+    labels = []
+    for name, value, color in ends:
+        label = ax.annotate(
+            f"{name}\n{value:,.1f} Tbps",
+            (day, value),
+            xytext=(0, 0),
+            textcoords="offset points",
+            fontsize=10,
+            fontweight="bold",
+            color=TEXT_COLOR if name == "Total" else color,
+        )
+        labels.append(label)
+        # Above the total and below Falcon leave the blue band visible.
+        offsets = (-7, 7) if name == "Falcon 9" else (7, -7)
+        for dy in offsets:
+            label.xyann = (-7, dy)
+            label.set_horizontalalignment("right")
+            label.set_verticalalignment("bottom" if dy > 0 else "top")
+            box = label.get_window_extent().padded(2)
+            if (
+                ax.bbox.contains(box.x0, box.y0)
+                and ax.bbox.contains(box.x1, box.y1)
+                and not any(path.intersects_bbox(box) for path in paths)
+                and not any(
+                    box.overlaps(other.get_window_extent()) for other in labels[:-1]
+                )
+            ):
+                break
+        else:
+            # Coincident or closely spaced totals need their own column.
+            for item in labels:
+                item.remove()
+            bounds = ax.get_position()
+            ax.set_position((bounds.x0, bounds.y0, bounds.width * 0.81, bounds.height))
+            side = _label_line_ends(
+                ax,
+                [
+                    (f"{name}\n{value:,.1f} Tbps", value, color)
+                    for name, value, color in ends
+                ],
+            )
+            for item, (name, _, color) in zip(side, ends, strict=True):
+                item.xy = (day, item.xy[1])
+                item.xycoords = ax.transData
+                item.set_color(TEXT_COLOR if name == "Total" else color)
+                item.set_fontweight("bold")
+            _spread_labels(fig, ax, side, spacing=30)
+            return

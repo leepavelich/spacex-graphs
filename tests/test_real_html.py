@@ -22,6 +22,20 @@ def _launch(when, payload, mass, orbit, vehicle, outcome="Success"):
 
 
 class TestRealFalconPage(unittest.TestCase):
+    def test_starlink_batches_from_descriptions_include_rideshares(self):
+        records = parse_launch_page(
+            "falcon", (FIXTURES / "falcon_launches.html").read_bytes()
+        )
+        self.assertEqual(
+            [r.starlink_count for r in records if "Starlink" in r.payload],
+            [24, 21, 21, 21, 29],
+        )
+        self.assertTrue(
+            all(
+                r.starlink_count is None for r in records if "Starlink" not in r.payload
+            )
+        )
+
     def test_launches_match_snapshot(self):
         self.assertEqual(
             _parse("falcon_launches.html", "falcon"),

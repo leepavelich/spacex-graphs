@@ -144,6 +144,12 @@ def run(
     incomplete_years = transform.years_missing_mass(df)
     by_year = transform.payload_mass_by_year_orbit(df)
     cumulative = transform.build_cumulative_frame(df, today)
+    capacity = transform.starlink_capacity(records, today)
+    if capacity.omitted:
+        logger.warning(
+            "Starlink capacity chart omitted launches with unknown satellite counts: %d",
+            capacity.omitted,
+        )
     # Each graph, keyed by the SVG file it is saved to. They are plain Figure
     # objects that pyplot never sees, so there is nothing to close afterwards.
     figures = {
@@ -158,6 +164,7 @@ def run(
             today,
             caption=transform.cumulative_caption(caption, cumulative),
         ),
+        output.CAPACITY_SVG: plotting.plot_starlink_capacity(capacity),
     }
 
     if save_output:
@@ -168,6 +175,7 @@ def run(
                 output.BY_YEAR_SVG: transform.by_year_summary(
                     by_year, today.year, incomplete_years
                 ),
+                output.CAPACITY_SVG: capacity.summary,
                 output.CUMULATIVE_SVG: transform.cumulative_summary(cumulative, today),
             },
         )
@@ -240,7 +248,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description=(
             "Fetch SpaceX launch lists from Wikipedia and graph the payload "
-            "mass launched each year. Without --output the graphs are shown "
+            "mass and Starlink capacity launched. Without --output the graphs are shown "
             "on screen; with it they are saved, with a CSV of every launch."
         ),
         epilog=(
