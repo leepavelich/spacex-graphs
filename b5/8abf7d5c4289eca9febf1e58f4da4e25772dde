@@ -1,0 +1,31 @@
+README.md
+  s_1f012e19ebad36::t_bc9d55765c7f03 7
+tests/test_year_colors.py
+  s_1f012e19ebad36::t_bc9d55765c7f03 452,457
+AGENTS.md
+  s_1f012e19ebad36::t_bc9d55765c7f03 22
+spacex_graphs/cli.py
+  s_1f012e19ebad36::t_bc9d55765c7f03 163
+spacex_graphs/plotting.py
+  s_1f012e19ebad36::t_bc9d55765c7f03 427
+outputs/README.md
+  s_1f012e19ebad36::t_bc9d55765c7f03 27
+spacex_graphs/transform.py
+  s_1f012e19ebad36::t_bc9d55765c7f03 292-293,296
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "b58abf7d5c4289eca9febf1e58f4da4e25772dde",
+  "prompts": {},
+  "sessions": {
+    "s_1f012e19ebad36": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4969717b-2e88-4975-a037-4dec71400915",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Lee Pavelich <leepavelich@gmail.com>"
+    }
+  }
+}
