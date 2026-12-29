@@ -18,7 +18,6 @@ from spacex_graphs.transform import (
     category_changes,
     chart_caption,
     clean_orbit_category,
-    cumulative_caption,
     cumulative_summary,
     launch_succeeded,
     payload_mass_by_year_orbit,
@@ -300,16 +299,6 @@ class TestUnreportedMass(unittest.TestCase):
             "have no reported mass.",
         )
 
-    def test_only_a_chart_with_ticks_explains_them(self):
-        for unreported, expected in (
-            (0, "Source."),
-            (1, "Source. Ticks mark these launches."),
-        ):
-            df = build_dataframe(self._year(2026, 1, unreported))
-            frame = build_cumulative_frame(df, datetime.date(2026, 8, 1))
-            with self.subTest(unreported=unreported):
-                self.assertEqual(cumulative_caption("Source.", frame), expected)
-
     def test_the_summary_names_the_marked_years(self):
         frame = payload_mass_by_year_orbit(build_dataframe(self._year(2026, 1, 1)))
         self.assertNotIn("asterisk", by_year_summary(frame, 2026))
@@ -317,16 +306,6 @@ class TestUnreportedMass(unittest.TestCase):
             by_year_summary(frame, 2026, {2026, 2010}).endswith(
                 " Marked with an asterisk: 2010, 2026."
             )
-        )
-
-    def test_cumulative_points_flag_successes_without_a_mass(self):
-        when = datetime.datetime(2026, 5, 1)
-        unreported = _launch(when.replace(month=6), None)
-        failure = _launch(when.replace(month=7), None)._replace(outcome="Failure")
-        df = build_dataframe([_launch(when, 1), unreported, failure])
-        frame = build_cumulative_frame(df, datetime.date(2026, 8, 1))
-        self.assertEqual(
-            frame["MassUnreported"].tolist(), [False, False, True, False, False]
         )
 
 

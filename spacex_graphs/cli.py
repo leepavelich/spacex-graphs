@@ -160,9 +160,7 @@ def run(
             caption=transform.by_year_caption(caption, incomplete_years),
         ),
         output.CUMULATIVE_SVG: plotting.plot_cumulative_payload_mass_to_orbit(
-            cumulative,
-            today,
-            caption=transform.cumulative_caption(caption, cumulative),
+            cumulative, today, caption=caption
         ),
         output.CAPACITY_SVG: plotting.plot_starlink_capacity(capacity),
     }
