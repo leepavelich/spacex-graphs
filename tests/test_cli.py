@@ -570,7 +570,6 @@ class TestRunWiring(unittest.TestCase):
         self.assertEqual(label.get_text(), "2026 YTD*")
         self.assertIn("* Low total", by_year.texts[0].get_text())
         cumulative = save.call_args.args[0][output.CUMULATIVE_SVG]
-        self.assertIn("Ticks mark", cumulative.texts[0].get_text())
         self.assertNotIn("* Low total", cumulative.texts[0].get_text())
         self.assertIn(
             "asterisk: 2026", save.call_args.kwargs["descriptions"][output.BY_YEAR_SVG]

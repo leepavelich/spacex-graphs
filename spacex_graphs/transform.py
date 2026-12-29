@@ -49,7 +49,6 @@ class Col:
     OUTCOME: Final = "Outcome"
     DAY_OF_YEAR: Final = "DayOfYear"
     CUMULATIVE_MASS: Final = "CumulativePayloadMass"
-    MASS_UNREPORTED: Final = "MassUnreported"
 
 
 # The three frame shapes passed between transform, plotting, and output. They
@@ -223,17 +222,6 @@ def by_year_caption(caption: str, incomplete_years: Collection[int]) -> str:
     )
 
 
-def cumulative_caption(caption: str, frame: CumulativeFrame) -> str:
-    """chart_caption for the cumulative chart, which has ticks on its lines.
-
-    The caption explains them, on its last line, because a legend entry or
-    another line would leave less room for the data.
-    """
-    if not frame[Col.MASS_UNREPORTED].any():
-        return caption
-    return f"{caption} Ticks mark these launches."
-
-
 def chart_caption(df: LaunchFrame) -> str:
     """The note under each chart: its source, how current it is, and the
     launches that count as zero because their mass isn't reported.
@@ -301,21 +289,17 @@ def build_cumulative_frame(df: LaunchFrame, today: datetime.date) -> CumulativeF
     January 1st, so its line starts at the origin, and a point at the end of
     its period (December 31st, or `today` for the current year), so its line
     extends to there. Returns one row per point, with "DayOfYear" (the day on
-    the shared leap-year calendar: see calendar_day), "CumulativePayloadMass",
-    and "MassUnreported" (a launch that should have raised the line) ready to
-    plot.
+    the shared leap-year calendar: see calendar_day) and "CumulativePayloadMass"
+    ready to plot.
     """
     recent = df[df[Col.YEAR] >= MIN_CUMULATIVE_YEAR]
-    launches = recent[[Col.YEAR, Col.MASS, Col.DATETIME]].assign(
-        **{Col.MASS_UNREPORTED: _mass_unreported(LaunchFrame(recent))}
-    )
+    launches = recent[[Col.YEAR, Col.MASS, Col.DATETIME]]
     years = recent[Col.YEAR].unique()
     starts = pd.DataFrame(
         {
             Col.YEAR: years,
             Col.MASS: 0,
             Col.DATETIME: [datetime.datetime(y, 1, 1) for y in years],
-            Col.MASS_UNREPORTED: False,
         }
     )
     ends = pd.DataFrame(
@@ -323,7 +307,6 @@ def build_cumulative_frame(df: LaunchFrame, today: datetime.date) -> CumulativeF
             Col.YEAR: years,
             Col.MASS: 0,
             Col.DATETIME: [_period_end(y, today) for y in years],
-            Col.MASS_UNREPORTED: False,
         }
     )
 
