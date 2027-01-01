@@ -3,7 +3,7 @@
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="540pt" height="446.4pt" viewBox="0 0 540 446.4" xmlns="http://www.w3.org/2000/svg" version="1.1" role="img" aria-labelledby="chart-title chart-desc">
  <title id="chart-title">SpaceX Cumulative Payload Mass Launched by Year</title>
- <desc id="chart-desc">Line chart of the cumulative payload mass SpaceX launched over each year from 2017 to 2026, one line per year on a shared calendar. Year-end totals: 2025 2,190,555 kg, 2024 1,656,798 kg, 2023 1,168,570 kg. 2026 reached 1,640,021 kg by 31 December. Data: Wikipedia contributors, CC BY-SA 4.0, launches through 26 December 2026.
+ <desc id="chart-desc">Line chart of the cumulative payload mass SpaceX launched over each year from 2017 to 2026, one line per year on a shared calendar. Year-end totals: 2026 1,640,021 kg, 2025 2,190,555 kg, 2024 1,656,798 kg. Data: Wikipedia contributors, CC BY-SA 4.0, launches through 26 December 2026.
 73 successful launches with no reported payload mass count as 0 kg,
 including 28 of 141 in 2026 and 15 of 167 in 2025.</desc>
  <style type="text/css">
@@ -1165,7 +1165,7 @@ L 473.06748 319.383946
 L 473.06748 319.383946 
 L 485.822493 319.383946 
 L 485.822493 319.383946 
-" clip-path="url(#pdb74134d31)" style="fill: none; stroke: #00a308; stroke-width: 1.5; stroke-linecap: square"/>
+" clip-path="url(#pdb74134d31)" style="fill: none; stroke: #4a3aa7; stroke-width: 1.5; stroke-linecap: square"/>
    </g>
    <g id="line2d_27">
     <path d="M 97.857507 360.577091 
@@ -1233,7 +1233,7 @@ L 475.193316 312.71637
 L 475.193316 312.284128 
 L 485.822493 312.284128 
 L 485.822493 312.284128 
-" clip-path="url(#pdb74134d31)" style="fill: none; stroke: #cc3374; stroke-width: 1.5; stroke-linecap: square"/>
+" clip-path="url(#pdb74134d31)" style="fill: none; stroke: #00a308; stroke-width: 1.5; stroke-linecap: square"/>
    </g>
    <g id="line2d_28">
     <path d="M 97.857507 360.577091 
@@ -1361,7 +1361,7 @@ L 484.759576 268.990799
 L 484.759576 268.932955 
 L 485.822493 268.932955 
 L 485.822493 268.932955 
-" clip-path="url(#pdb74134d31)" style="fill: none; stroke: #7a6600; stroke-width: 1.5; stroke-linecap: square"/>
+" clip-path="url(#pdb74134d31)" style="fill: none; stroke: #cc3374; stroke-width: 1.5; stroke-linecap: square"/>
    </g>
    <g id="line2d_29">
     <path d="M 97.857507 360.577091 
@@ -1543,7 +1543,7 @@ L 483.696658 194.936847
 L 483.696658 191.589104 
 L 485.822493 191.589104 
 L 485.822493 191.589104 
-" clip-path="url(#pdb74134d31)" style="fill: none; stroke: #0d7767; stroke-width: 1.5; stroke-linecap: square"/>
+" clip-path="url(#pdb74134d31)" style="fill: none; stroke: #7a6600; stroke-width: 1.5; stroke-linecap: square"/>
    </g>
    <g id="line2d_30">
     <path d="M 97.857507 360.577091 
@@ -1757,7 +1757,7 @@ L 483.696658 123.372082
 L 485.822493 123.372082 
 L 485.822493 120.986002 
 L 485.822493 120.986002 
-" clip-path="url(#pdb74134d31)" style="fill: none; stroke: #d56d0b; stroke-width: 1.5; stroke-linecap: square"/>
+" clip-path="url(#pdb74134d31)" style="fill: none; stroke: #0d7767; stroke-width: 1.5; stroke-linecap: square"/>
    </g>
    <g id="line2d_31">
     <path d="M 97.857507 360.577091 
@@ -2032,7 +2032,7 @@ L 470.941645 48.455381
 L 470.941645 43.798909 
 L 485.822493 43.798909 
 L 485.822493 43.798909 
-" clip-path="url(#pdb74134d31)" style="fill: none; stroke: #2a78d6; stroke-width: 1.5; stroke-linecap: square"/>
+" clip-path="url(#pdb74134d31)" style="fill: none; stroke: #d56d0b; stroke-width: 1.5; stroke-linecap: square"/>
    </g>
    <g id="line2d_32">
     <path d="M 97.857507 360.577091 
@@ -2253,7 +2253,7 @@ L 480.507905 125.657224
 L 480.507905 123.412139 
 L 485.822493 123.412139 
 L 485.822493 123.412139 
-" clip-path="url(#pdb74134d31)" style="fill: none; stroke: #e34948; stroke-width: 2.2; stroke-linecap: square"/>
+" clip-path="url(#pdb74134d31)" style="fill: none; stroke: #2a78d6; stroke-width: 1.5; stroke-linecap: square"/>
    </g>
    <g id="patch_1">
     <path d="M 91.48 376.416 
@@ -2275,28 +2275,10 @@ L 492.2 376.416
 L 492.2 27.96 
 " style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
-   <g id="PathCollection_1">
-    <defs>
-     <path id="mf98ab1bdb6" d="M 0 2.738613 
-C 0.726289 2.738613 1.422928 2.450055 1.936492 1.936492 
-C 2.450055 1.422928 2.738613 0.726289 2.738613 0 
-C 2.738613 -0.726289 2.450055 -1.422928 1.936492 -1.936492 
-C 1.422928 -2.450055 0.726289 -2.738613 0 -2.738613 
-C -0.726289 -2.738613 -1.422928 -2.450055 -1.936492 -1.936492 
-C -2.450055 -1.422928 -2.738613 -0.726289 -2.738613 0 
-C -2.738613 0.726289 -2.450055 1.422928 -1.936492 1.936492 
-C -1.422928 2.450055 -0.726289 2.738613 0 2.738613 
-z
-" style="stroke: #e34948"/>
-    </defs>
-    <g clip-path="url(#pdb74134d31)">
-     <use xlink:href="#mf98ab1bdb6" x="485.822493" y="123.412139" style="fill: #e34948; stroke: #e34948"/>
-    </g>
-   </g>
    <g id="patch_5">
     <path d="M 498.206105 123.412139 
 Q 495.203052 123.412139 492.2 123.412139 
-" style="fill: none; stroke: #e34948; stroke-width: 1.2; stroke-linecap: round"/>
+" style="fill: none; stroke: #2a78d6; stroke-width: 1.2; stroke-linecap: round"/>
    </g>
    <g id="text_13">
     <!-- 2026 -->
@@ -2342,7 +2324,7 @@ z
    <g id="patch_6">
     <path d="M 498.206105 43.798909 
 Q 495.203052 43.798909 492.2 43.798909 
-" style="fill: none; stroke: #2a78d6; stroke-width: 1.2; stroke-linecap: round"/>
+" style="fill: none; stroke: #d56d0b; stroke-width: 1.2; stroke-linecap: round"/>
    </g>
    <g id="text_14">
     <!-- 2025 -->
@@ -2356,7 +2338,7 @@ Q 495.203052 43.798909 492.2 43.798909
    <g id="patch_7">
     <path d="M 498.827358 113.978325 
 Q 495.513679 117.482163 492.2 120.986002 
-" style="fill: none; stroke: #d56d0b; stroke-width: 1.2; stroke-linecap: round"/>
+" style="fill: none; stroke: #0d7767; stroke-width: 1.2; stroke-linecap: round"/>
    </g>
    <g id="text_15">
     <!-- 2024 -->
@@ -2391,7 +2373,7 @@ z
    <g id="patch_8">
     <path d="M 498.206105 191.589104 
 Q 495.203052 191.589104 492.2 191.589104 
-" style="fill: none; stroke: #0d7767; stroke-width: 1.2; stroke-linecap: round"/>
+" style="fill: none; stroke: #7a6600; stroke-width: 1.2; stroke-linecap: round"/>
    </g>
    <g id="text_16">
     <!-- 2023 -->
@@ -2439,7 +2421,7 @@ z
    <g id="patch_9">
     <path d="M 498.206105 268.932955 
 Q 495.203052 268.932955 492.2 268.932955 
-" style="fill: none; stroke: #7a6600; stroke-width: 1.2; stroke-linecap: round"/>
+" style="fill: none; stroke: #cc3374; stroke-width: 1.2; stroke-linecap: round"/>
    </g>
    <g id="text_17">
     <!-- 2022 -->
@@ -2453,7 +2435,7 @@ Q 495.203052 268.932955 492.2 268.932955
    <g id="patch_10">
     <path d="M 498.477727 308.580155 
 Q 495.338863 310.432142 492.2 312.284128 
-" style="fill: none; stroke: #cc3374; stroke-width: 1.2; stroke-linecap: round"/>
+" style="fill: none; stroke: #00a308; stroke-width: 1.2; stroke-linecap: round"/>
    </g>
    <g id="text_18">
     <!-- 2021 -->
@@ -2467,7 +2449,7 @@ Q 495.338863 310.432142 492.2 312.284128
    <g id="patch_11">
     <path d="M 498.206105 319.383946 
 Q 495.203052 319.383946 492.2 319.383946 
-" style="fill: none; stroke: #00a308; stroke-width: 1.2; stroke-linecap: round"/>
+" style="fill: none; stroke: #4a3aa7; stroke-width: 1.2; stroke-linecap: round"/>
    </g>
    <g id="text_19">
     <!-- 2020 -->
@@ -2663,7 +2645,7 @@ L 112.38 58.869141
 L 112.38 58.869141 
 L 123.38 58.869141 
 L 123.38 58.869141 
-" style="fill: none; stroke: #e34948; stroke-width: 2.2; stroke-linecap: square"/>
+" style="fill: none; stroke: #2a78d6; stroke-width: 1.5; stroke-linecap: square"/>
     </g>
     <g id="text_22">
      <!-- 2026 -->
@@ -2680,7 +2662,7 @@ L 112.38 75.37
 L 112.38 75.37 
 L 123.38 75.37 
 L 123.38 75.37 
-" style="fill: none; stroke: #2a78d6; stroke-width: 1.5; stroke-linecap: square"/>
+" style="fill: none; stroke: #d56d0b; stroke-width: 1.5; stroke-linecap: square"/>
     </g>
     <g id="text_23">
      <!-- 2025 -->
@@ -2697,7 +2679,7 @@ L 112.38 91.870859
 L 112.38 91.870859 
 L 123.38 91.870859 
 L 123.38 91.870859 
-" style="fill: none; stroke: #d56d0b; stroke-width: 1.5; stroke-linecap: square"/>
+" style="fill: none; stroke: #0d7767; stroke-width: 1.5; stroke-linecap: square"/>
     </g>
     <g id="text_24">
      <!-- 2024 -->
@@ -2714,7 +2696,7 @@ L 112.38 108.371719
 L 112.38 108.371719 
 L 123.38 108.371719 
 L 123.38 108.371719 
-" style="fill: none; stroke: #0d7767; stroke-width: 1.5; stroke-linecap: square"/>
+" style="fill: none; stroke: #7a6600; stroke-width: 1.5; stroke-linecap: square"/>
     </g>
     <g id="text_25">
      <!-- 2023 -->
@@ -2731,7 +2713,7 @@ L 112.38 124.872578
 L 112.38 124.872578 
 L 123.38 124.872578 
 L 123.38 124.872578 
-" style="fill: none; stroke: #7a6600; stroke-width: 1.5; stroke-linecap: square"/>
+" style="fill: none; stroke: #cc3374; stroke-width: 1.5; stroke-linecap: square"/>
     </g>
     <g id="text_26">
      <!-- 2022 -->
@@ -2748,7 +2730,7 @@ L 112.38 141.373438
 L 112.38 141.373438 
 L 123.38 141.373438 
 L 123.38 141.373438 
-" style="fill: none; stroke: #cc3374; stroke-width: 1.5; stroke-linecap: square"/>
+" style="fill: none; stroke: #00a308; stroke-width: 1.5; stroke-linecap: square"/>
     </g>
     <g id="text_27">
      <!-- 2021 -->
@@ -2765,7 +2747,7 @@ L 112.38 157.874297
 L 112.38 157.874297 
 L 123.38 157.874297 
 L 123.38 157.874297 
-" style="fill: none; stroke: #00a308; stroke-width: 1.5; stroke-linecap: square"/>
+" style="fill: none; stroke: #4a3aa7; stroke-width: 1.5; stroke-linecap: square"/>
     </g>
     <g id="text_28">
      <!-- 2020 -->
